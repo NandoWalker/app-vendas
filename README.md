@@ -15,15 +15,18 @@ App de vendas para confeitaria: vendas, encomendas, clientes (com fiado), produt
 | `sw.js` | Service worker: guarda o app para uso offline e avisa quando há versão nova |
 | `manifest.webmanifest` | Nome, ícones e cores para instalação |
 | `fonts/`, `icons/` | Fontes (Fraunces e Karla, licença OFL) e ícones, hospedados no próprio app |
-| `.github/workflows/pages.yml` | Publica no GitHub Pages a cada push na `main` |
+| `.github/workflows/pages.yml` | Publica no GitHub Pages (branch `gh-pages`) a cada push na `main` |
 
-## Publicar (uma vez só)
+## Publicação
 
-1. Faça o merge para a branch `main`.
-2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Aguarde a action “Publicar app (GitHub Pages)” terminar. O endereço fica em `https://<usuario>.github.io/app-vendas/`.
+O app está publicado em **https://nandowalker.github.io/app-vendas/**.
 
-A cada novo push na `main` o app é republicado; quem estiver com o app instalado vê o aviso **“Nova versão do app disponível → Atualizar”**.
+O GitHub Pages serve a branch `gh-pages`, que é gerada automaticamente: a cada push na `main`, o workflow
+`.github/workflows/pages.yml` monta o site, carimba a versão no service worker e publica na `gh-pages`.
+Em 1 a 3 minutos a versão nova está no ar, e quem estiver com o app instalado vê o aviso
+**“Nova versão do app disponível → Atualizar”**.
+
+Não edite a branch `gh-pages` à mão: ela é sobrescrita a cada publicação.
 
 ## Instalar no celular
 
