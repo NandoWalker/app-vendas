@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#C2185B"/>
+  <g>
+    <!-- forminha -->
+    <path d="M168 288 H344 L318 418 Q316 428 306 428 H206 Q196 428 194 418 Z" fill="#FDF6F0"/>
+    <path d="M206 300 L218 426 M240 300 L244 428 M272 300 L268 428 M306 300 L294 426" stroke="#E7B6CA" stroke-width="10" stroke-linecap="round"/>
+    <!-- cobertura -->
+    <path d="M150 290 Q150 250 190 246 Q192 196 244 188 Q256 146 300 166 Q346 178 330 226 Q366 236 362 270 Q360 294 334 296 H176 Q150 296 150 290 Z" fill="#FBE1EA"/>
+    <path d="M196 262 Q232 250 262 258 M240 216 Q270 206 300 214" stroke="#F3C4D6" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <!-- confeitos -->
+    <circle cx="210" cy="276" r="6" fill="#C2185B"/>
+    <circle cx="300" cy="248" r="6" fill="#3F7D53"/>
+    <circle cx="262" cy="230" r="6" fill="#E3A21A"/>
+    <circle cx="322" cy="276" r="6" fill="#3B6EA5"/>
+    <!-- cereja -->
+    <path d="M286 150 Q292 118 318 104" stroke="#3B2A22" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <circle cx="280" cy="158" r="26" fill="#8E0E3F"/>
+    <circle cx="272" cy="150" r="7" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+</svg>
