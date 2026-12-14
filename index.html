@@ -1,237 +1,54 @@
-<title>Caderninho Completo</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
-<style>
-  :root{
-    --bg:#FDF6F0;
-    --surface:#FFFFFF;
-    --surface-2:#FBEEE4;
-    --ink:#3B2A22;
-    --ink-muted:#8B7364;
-    --rule:#E8D9CC;
-    --accent:#C2185B;
-    --accent-ink:#FFFFFF;
-    --accent-soft:#FBE1EA;
-    --good:#3F7D53;
-    --good-soft:#E3F1E6;
-    --danger:#C0392B;
-    --danger-soft:#FBEAE7;
-    --warn:#A9791E;
-    --warn-soft:#F6EACB;
-    --info:#3B6EA5;
-    --info-soft:#DCE7F3;
-    --shadow:rgba(59,42,34,0.14);
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Karla",system-ui,-apple-system,sans-serif;
-    font-size:15px;
-    line-height:1.45;
-    background-image:repeating-linear-gradient(to bottom, transparent, transparent 27px, var(--rule) 27px, var(--rule) 28px);
-    background-attachment:local;
-  }
-  .wrap{max-width:640px; margin:0 auto; padding:0 16px calc(84px + env(safe-area-inset-bottom,0px));}
-  .desktop-only{display:none;}
-  .sidebar-brand{display:none;}
-  h1,h2,h3{font-family:"Fraunces",Georgia,serif; margin:0;}
-  .num{font-variant-numeric:tabular-nums;}
-  a{color:var(--accent);}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Caderninho Completo</title>
+  <meta name="description" content="Controle de vendas, encomendas, clientes, fiado e custos da confeitaria.">
+  <meta name="theme-color" content="#FDF6F0">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
 
-  header.top{
-    position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
-    background:var(--bg);
-    padding-top:calc(16px + env(safe-area-inset-top,0px));
-    padding-bottom:12px;
-    border-bottom:1px solid var(--rule);
-    margin-bottom:16px;
-  }
-  .brand{display:flex; align-items:baseline; gap:8px;}
-  .brand .mark{font-size:1.4rem;}
-  .brand h1{font-size:1.3rem; font-weight:600;}
+  <!-- App instalável (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Caderninho">
 
-  .view[hidden]{display:none!important;}
-  section.card{margin-bottom:18px;}
-
-  .card{
-    background:var(--surface); border:1px solid var(--rule); border-radius:14px;
-    padding:16px; box-shadow:0 2px 10px var(--shadow);
-  }
-  h2.section-title{font-size:1.05rem; margin-bottom:12px;}
-
-  .stats{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:16px;}
-  .stat{background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:10px 8px; text-align:center;}
-  .stat .label{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted); font-weight:700;}
-  .stat .value{font-family:"Fraunces",Georgia,serif; font-size:1.15rem; font-weight:600; margin-top:3px;}
-  .stat.accent .value{color:var(--accent);}
-  .stat.warn .value{color:var(--warn);}
-
-  .mini-list{display:flex; flex-direction:column; gap:8px;}
-  .mini-row{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--surface-2); border-radius:9px; font-size:0.88rem;}
-  .mini-row .who{font-weight:700;}
-  .mini-row .sub{color:var(--ink-muted); font-size:0.78rem;}
-  .empty-note{color:var(--ink-muted); font-size:0.85rem; text-align:center; padding:10px 4px;}
-
-  .field{display:flex; flex-direction:column; gap:4px; margin-bottom:12px;}
-  .field label{font-size:0.78rem; font-weight:600; color:var(--ink-muted);}
-  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .row3{display:grid; grid-template-columns:1.4fr 0.8fr 1fr; gap:8px;}
-  input[type=text], input[type=date], input[type=tel], input[type=number], select, textarea{
-    font:inherit; padding:10px 12px; border:1px solid var(--rule); border-radius:9px;
-    background:var(--bg); color:var(--ink); width:100%;
-  }
-  select{appearance:none; background-image:linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%); background-position:calc(100% - 18px) center, calc(100% - 13px) center; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; padding-right:32px;}
-  input:focus-visible, select:focus-visible, textarea:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
-  .valor-wrap{position:relative;}
-  .valor-wrap span{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink-muted); pointer-events:none;}
-  .valor-wrap input{padding-left:34px;}
-
-  button{font:inherit; cursor:pointer;}
-  .btn-primary{background:var(--accent); color:var(--accent-ink); border:none; border-radius:9px; padding:12px; font-weight:700; font-size:0.95rem;}
-  .btn-primary:active{opacity:0.85;}
-  .btn-ghost{background:transparent; border:1px solid var(--rule); color:var(--ink-muted); border-radius:9px; padding:12px 16px; font-weight:600;}
-  .btn-small{background:var(--surface-2); border:1px solid var(--rule); color:var(--ink); border-radius:8px; padding:7px 10px; font-weight:600; font-size:0.8rem;}
-  .actions-form{display:flex; gap:8px; margin-top:4px;}
-  .actions-form .btn-primary{flex:1;}
-
-  .search input{width:100%; padding:11px 14px; border-radius:99px; border:1px solid var(--rule); background:var(--surface); color:var(--ink); font:inherit; margin-bottom:14px;}
-
-  .cart-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:8px;}
-  .cart-row{display:grid; grid-template-columns:1fr 52px 84px 30px; gap:6px; align-items:center;}
-  .cart-row input{padding:8px 9px; font-size:0.88rem;}
-  .cart-row .rm{width:30px; height:36px; border:1px solid var(--rule); background:var(--surface-2); color:var(--danger); border-radius:8px; font-weight:700;}
-  .cart-total{display:flex; justify-content:space-between; align-items:baseline; padding:8px 2px; font-weight:700;}
-  .cart-total .val{font-family:"Fraunces",Georgia,serif; font-size:1.15rem; color:var(--good);}
-
-  .day-group{margin-top:16px;}
-  .day-head{display:flex; justify-content:space-between; align-items:baseline; padding:0 2px 6px; color:var(--ink-muted); font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;}
-  .day-head .day-total{color:var(--ink); font-weight:700;}
-
-  .item-card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:11px 12px; margin-bottom:8px;}
-  .item-top{display:flex; align-items:flex-start; gap:10px;}
-  .item-top .who{flex:1; min-width:0;}
-  .item-top .who .nome{font-weight:700;}
-  .item-top .who .sub{color:var(--ink-muted); font-size:0.82rem;}
-  .item-top .valor{font-family:"Fraunces",Georgia,serif; font-weight:600; color:var(--good); white-space:nowrap;}
-  .icon-btn{width:32px; height:32px; border-radius:8px; border:1px solid var(--rule); background:var(--surface-2); color:var(--ink-muted); display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0;}
-  .item-detail{margin-top:8px; padding-top:8px; border-top:1px dashed var(--rule); font-size:0.82rem; color:var(--ink-muted);}
-  .item-detail div{display:flex; justify-content:space-between;}
-  .item-actions{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
-
-  .badge{display:inline-block; padding:3px 9px; border-radius:99px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em;}
-  .badge.pago, .badge.entregue{background:var(--good-soft); color:var(--good);}
-  .badge.fiado{background:var(--danger-soft); color:var(--danger);}
-  .badge.pendente{background:var(--warn-soft); color:var(--warn);}
-  .badge.em_producao{background:var(--info-soft); color:var(--info);}
-  .badge.pronto{background:var(--good-soft); color:var(--good);}
-  .badge.cancelado{background:var(--danger-soft); color:var(--danger);}
-
-  .confirm-row{display:flex; align-items:center; gap:6px; background:var(--danger-soft); border:1px solid var(--danger); border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:0.85rem;}
-  .confirm-row span{flex:1; color:var(--danger); font-weight:600;}
-  .confirm-row button{border:none; border-radius:7px; padding:7px 10px; font-weight:700; font-size:0.8rem;}
-  .confirm-row .yes{background:var(--danger); color:#fff;}
-  .confirm-row .no{background:var(--surface); color:var(--ink);}
-
-  .pill-nav{display:flex; gap:8px; margin-bottom:16px;}
-  .pill-nav button{flex:1; padding:9px; border-radius:99px; border:1px solid var(--rule); background:var(--surface); color:var(--ink-muted); font-weight:700; font-size:0.85rem;}
-  .pill-nav button.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
-  .subview[hidden]{display:none!important;}
-
-  table.resumo{width:100%; border-collapse:collapse; font-size:0.82rem;}
-  table.resumo th, table.resumo td{text-align:left; padding:7px 6px; border-bottom:1px solid var(--rule);}
-  table.resumo th{color:var(--ink-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.03em;}
-  table.resumo td.num, table.resumo th.num{text-align:right; font-variant-numeric:tabular-nums;}
-  .table-wrap{overflow-x:auto;}
-
-  .receita-preco{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
-  .receita-preco .chip{background:var(--surface-2); border:1px solid var(--rule); border-radius:9px; padding:8px 10px; font-size:0.78rem; flex:1; min-width:120px;}
-  .receita-preco .chip .v{font-family:"Fraunces",Georgia,serif; font-weight:600; font-size:1rem; color:var(--accent); display:block; margin-top:2px;}
-
-  details.help{border:1px solid var(--rule); border-radius:12px; background:var(--surface); padding:2px 14px; margin-top:16px;}
-  details.help summary{padding:12px 0; font-weight:700; cursor:pointer;}
-  details.help .content{padding-bottom:14px; color:var(--ink-muted); font-size:0.86rem;}
-  details.help ol{padding-left:18px; margin:6px 0;}
-  details.help li{margin-bottom:4px;}
-  textarea#export-box, textarea#import-box{width:100%; min-height:110px; margin-top:10px; border:1px solid var(--rule); border-radius:9px; padding:10px; font-family:"Karla",monospace; font-size:0.78rem; background:var(--bg); color:var(--ink);}
-
-  nav.bottomnav{
-    position:fixed; left:0; right:0; bottom:0; z-index:10;
-    background:var(--surface); border-top:1px solid var(--rule);
-    display:flex; padding-bottom:env(safe-area-inset-bottom,0px);
-  }
-  nav.bottomnav button{
-    flex:1; background:none; border:none; padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px)) 2px;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
-    color:var(--ink-muted); font-size:0.62rem; font-weight:700;
-  }
-  nav.bottomnav button .ic{font-size:1.2rem;}
-  nav.bottomnav button.active{color:var(--accent);}
-
-  .toast{
-    position:fixed; bottom:calc(78px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
-    background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:99px;
-    font-size:0.85rem; font-weight:600; opacity:0; pointer-events:none; transition:opacity 0.2s ease; z-index:20;
-    max-width:90vw; text-align:center;
-  }
-  .toast.show{opacity:1;}
-  [hidden]{display:none!important;}
-
-  .dash-grid{display:grid; grid-template-columns:1fr; gap:16px;}
-  .stat .sub-label{font-size:0.7rem; color:var(--ink-muted); margin-top:2px;}
-  table.tabela-vendas{width:100%; border-collapse:collapse; font-size:0.86rem;}
-  table.tabela-vendas th, table.tabela-vendas td{text-align:left; padding:9px 8px; border-bottom:1px solid var(--rule); vertical-align:middle;}
-  table.tabela-vendas th{color:var(--ink-muted); font-size:0.68rem; text-transform:uppercase; letter-spacing:0.03em;}
-  table.tabela-vendas td.num, table.tabela-vendas th.num{text-align:right;}
-  table.tabela-vendas tbody tr:hover{background:var(--surface-2);}
-
-  @media (min-width: 960px){
-    body{font-size:14.5px;}
-    .desktop-only{display:block;}
-    .mobile-only{display:none;}
-    header.top{display:none;}
-    .sidebar-brand{
-      display:flex; align-items:center; gap:8px;
-      padding:18px 22px 16px; border-bottom:1px solid var(--rule); margin-bottom:8px;
-    }
-    .sidebar-brand .mark{font-size:1.35rem;}
-    .sidebar-brand h1{font-size:1.1rem; font-weight:700;}
-    .wrap{max-width:none; margin:0; padding:24px 32px 32px 252px;}
-    main{max-width:1400px;}
-    nav.bottomnav{
-      left:0; right:auto; top:0; bottom:0; width:220px;
-      flex-direction:column; align-items:stretch; justify-content:flex-start;
-      border-top:none; border-right:1px solid var(--rule); padding:0;
-      gap:2px; overflow-y:auto;
-    }
-    nav.bottomnav button{
-      flex:none; flex-direction:row; justify-content:flex-start; gap:10px;
-      padding:11px 22px; font-size:0.86rem; border-radius:0 22px 22px 0; margin-right:16px;
-      text-align:left;
-    }
-    nav.bottomnav button .ic{font-size:1.1rem;}
-    nav.bottomnav button.active{background:var(--accent-soft); color:var(--accent); font-weight:800;}
-    .toast{left:calc(50% + 110px);}
-    .stats{grid-template-columns:repeat(4,1fr); gap:12px;}
-    .dash-grid{grid-template-columns:2fr 1fr; align-items:start;}
-    .row2, .row3{gap:14px;}
-    .venda-layout{display:grid; grid-template-columns:380px 1fr; gap:20px; align-items:start;}
-    .venda-layout .card{position:sticky; top:24px;}
-    #lista-encomendas, #lista-clientes-view, #lista-produtos-view, #lista-compras{
-      display:grid; grid-template-columns:repeat(2,1fr); gap:10px; align-items:start;
-    }
-    #lista-receitas{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; align-items:start;}
-    .item-card{margin-bottom:0;}
-  }
-</style>
+  <link rel="preload" href="fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/seed.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+<noscript><p style="padding:16px;">Este app precisa do JavaScript ativado no navegador.</p></noscript>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="mark">🍰</span><h1>Caderninho Completo</h1></div>
+    <div class="brand"><span class="mark" aria-hidden="true">🍰</span><h1>Caderninho Completo</h1></div>
   </header>
+
+  <div class="update-bar" id="update-bar" hidden>
+    <span>Nova versão do app disponível.</span>
+    <button type="button" class="btn-small" id="btn-update">Atualizar</button>
+  </div>
 
   <main>
     <section id="view-painel" class="view">
+      <div class="card install-card" id="install-card" hidden>
+        <div class="install-text">
+          <strong>Instale o Caderninho no celular</strong>
+          <span id="install-hint">Fica com ícone na tela inicial e funciona sem internet.</span>
+        </div>
+        <button type="button" class="btn-primary" id="btn-install" hidden>Instalar</button>
+        <button type="button" class="icon-btn" id="btn-install-close" aria-label="Fechar aviso de instalação">✕</button>
+      </div>
+
       <div class="stats">
         <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="p-vendas-hoje">R$ 0,00</div></div>
         <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="p-vendas-mes">R$ 0,00</div></div>
@@ -240,7 +57,7 @@
         <div class="stat"><div class="label">Vendas nos últimos 7 dias</div><div class="value num" id="p-vendas-7dias">R$ 0,00</div></div>
         <div class="stat"><div class="label">Ticket médio</div><div class="value num" id="p-ticket-medio">R$ 0,00</div></div>
         <div class="stat"><div class="label">Clientes cadastrados</div><div class="value num" id="p-clientes-total">0</div></div>
-        <div class="stat"><div class="label">Produto mais vendido</div><div class="value" id="p-produto-top" style="font-size:0.92rem;">—</div></div>
+        <div class="stat"><div class="label">Produto mais vendido</div><div class="value value-text" id="p-produto-top">—</div></div>
       </div>
 
       <div class="dash-grid">
@@ -249,59 +66,72 @@
             <h2 class="section-title">Vendas nos últimos 7 dias</h2>
             <div id="painel-chart"></div>
           </div>
-          <div class="card" style="margin-top:16px;">
+          <div class="card mt">
             <h2 class="section-title">Produtos mais vendidos</h2>
             <div class="table-wrap"><table class="resumo" id="painel-top-produtos"></table></div>
           </div>
         </div>
         <div class="dash-col-side">
-          <div class="card" id="storage-card">
-            <h2 class="section-title">Armazenamento dos dados</h2>
-            <div class="empty-note" id="storage-status" style="text-align:left; padding:0 0 10px;"></div>
-            <div class="actions-form" id="storage-actions"></div>
-          </div>
-
-          <div class="card" style="margin-top:16px;">
+          <div class="card">
             <h2 class="section-title">Próximas encomendas</h2>
             <div class="mini-list" id="p-proximas-encomendas"></div>
           </div>
 
-          <div class="card" style="margin-top:16px;">
+          <div class="card mt">
             <h2 class="section-title">Clientes com fiado</h2>
             <div class="mini-list" id="p-top-devedores"></div>
+          </div>
+
+          <div class="card mt" id="storage-card">
+            <h2 class="section-title">Armazenamento dos dados</h2>
+            <div class="empty-note note-left" id="storage-status"></div>
+            <div class="empty-note note-left" id="storage-persist"></div>
+            <div class="actions-form" id="storage-actions"></div>
           </div>
         </div>
       </div>
 
-      <details class="help">
-        <summary>Como usar sem internet + backup</summary>
+      <details class="help" id="backup-box">
+        <summary>Backup, restauração e instalação</summary>
         <div class="content">
-          <p>No celular: depois de abrir esta página uma vez, tudo fica salvo direto no aparelho — dá pra usar mesmo sem internet.</p>
-          <p><strong>No Android (Chrome):</strong> toque nos três pontinhos (⋮) → "Adicionar à tela inicial".</p>
-          <p><strong>No iPhone (Safari):</strong> toque em compartilhar (□↑) → "Adicionar à Tela de Início".</p>
-          <p>No computador: use o botão "Armazenamento dos dados" acima pra conectar um arquivo dentro da sua pasta do OneDrive — assim os dados ficam sincronizados e com backup automático, sem precisar copiar nada manualmente.</p>
-          <p>Os dados ficam só neste aparelho/navegador (a menos que conecte um arquivo do OneDrive). Se for trocar de celular ou limpar os dados, faça um backup antes:</p>
-          <div class="actions-form">
-            <button type="button" class="btn-ghost" id="btn-export" style="flex:1;">Copiar backup completo</button>
+          <p class="backup-status" id="backup-status"></p>
+          <p>Os dados ficam guardados <strong>só neste aparelho</strong>. Se trocar de celular, desinstalar o app ou limpar os dados do navegador, eles se perdem — por isso faça backup com frequência.</p>
+          <div class="actions-form stack-mobile">
+            <button type="button" class="btn-primary" id="btn-backup-file">Salvar backup em arquivo</button>
+            <button type="button" class="btn-ghost" id="btn-export">Copiar backup (texto)</button>
           </div>
-          <textarea id="export-box" hidden readonly></textarea>
-          <p style="margin-top:14px;">Pra restaurar um backup, cole o texto copiado aqui e toque em restaurar:</p>
-          <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..."></textarea>
+          <p class="hint">No celular, “Salvar backup em arquivo” abre o compartilhamento: dá pra mandar pro WhatsApp, e-mail ou Google Drive.</p>
+          <textarea id="export-box" hidden readonly aria-label="Texto do backup"></textarea>
+
+          <h3 class="help-sub">Restaurar um backup</h3>
+          <p>Atenção: restaurar <strong>substitui</strong> todos os dados atuais pelos do backup.</p>
           <div class="actions-form">
-            <button type="button" class="btn-ghost" id="btn-import" style="flex:1;">Restaurar backup</button>
+            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo de backup…</label>
+            <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
           </div>
+          <p class="hint">Ou cole o texto de um backup copiado (inclusive da versão antiga do Caderninho):</p>
+          <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..." aria-label="Colar backup"></textarea>
+          <div class="actions-form">
+            <button type="button" class="btn-ghost" id="btn-import">Restaurar backup colado</button>
+          </div>
+
+          <h3 class="help-sub">Instalar como aplicativo</h3>
+          <p><strong>Android (Chrome):</strong> toque nos três pontinhos (⋮) → “Instalar app” ou “Adicionar à tela inicial”.</p>
+          <p><strong>iPhone (Safari):</strong> toque em Compartilhar (□↑) → “Adicionar à Tela de Início”.</p>
+          <p>Depois de instalado, o app abre em tela cheia e funciona sem internet.</p>
         </div>
       </details>
     </section>
 
     <section id="view-vendas" class="view" hidden>
       <div class="venda-layout">
-        <div class="card">
+        <div class="card form-card">
           <h2 class="section-title" id="venda-form-title">Nova venda</h2>
-          <form id="venda-form">
+          <div class="link-note" id="venda-link-note" hidden></div>
+          <form id="venda-form" autocomplete="off">
             <div class="field">
               <label for="venda-cliente">Cliente</label>
-              <input type="text" id="venda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" required>
+              <input type="text" id="venda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" autocapitalize="words" enterkeyhint="next" required>
             </div>
             <div class="field">
               <label>Itens</label>
@@ -309,18 +139,20 @@
               <button type="button" class="btn-small" id="venda-add-item">+ Adicionar item</button>
             </div>
             <div class="cart-total"><span>Total</span><span class="val num" id="venda-total">R$ 0,00</span></div>
-            <div class="field">
-              <label for="venda-pagamento">Forma de pagamento</label>
-              <select id="venda-pagamento">
-                <option>Dinheiro</option>
-                <option>Pix</option>
-                <option>Cartão</option>
-                <option>Fiado</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="venda-data">Data</label>
-              <input type="date" id="venda-data" required>
+            <div class="row2">
+              <div class="field">
+                <label for="venda-pagamento">Pagamento</label>
+                <select id="venda-pagamento">
+                  <option>Dinheiro</option>
+                  <option>Pix</option>
+                  <option>Cartão</option>
+                  <option>Fiado</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="venda-data">Data</label>
+                <input type="date" id="venda-data" required>
+              </div>
             </div>
             <div class="actions-form">
               <button type="submit" class="btn-primary" id="venda-btn-submit">Registrar venda</button>
@@ -330,26 +162,27 @@
         </div>
 
         <div>
-          <div class="stats" id="vendas-mini-stats" style="margin-bottom:14px;">
+          <div class="stats" id="vendas-mini-stats">
             <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="v-stat-hoje">R$ 0,00</div></div>
             <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="v-stat-mes">R$ 0,00</div></div>
             <div class="stat"><div class="label">Qtd. de vendas</div><div class="value num" id="v-stat-qtd">0</div></div>
             <div class="stat warn"><div class="label">Em aberto (fiado)</div><div class="value num" id="v-stat-fiado">R$ 0,00</div></div>
           </div>
-          <div class="search"><input type="text" id="venda-busca" placeholder="Buscar por cliente ou produto..."></div>
+          <div class="search"><input type="search" id="venda-busca" placeholder="Buscar por cliente ou produto..." enterkeyhint="search"></div>
           <div id="lista-vendas" class="mobile-only"></div>
           <div class="table-wrap desktop-only card"><div id="lista-vendas-table"></div></div>
+          <div class="more-wrap" id="vendas-more" hidden><button type="button" class="btn-ghost" id="btn-vendas-more">Mostrar mais vendas</button></div>
         </div>
       </div>
     </section>
 
     <section id="view-encomendas" class="view" hidden>
-      <div class="card">
+      <div class="card form-card">
         <h2 class="section-title" id="encomenda-form-title">Nova encomenda</h2>
-        <form id="encomenda-form">
+        <form id="encomenda-form" autocomplete="off">
           <div class="field">
             <label for="encomenda-cliente">Cliente</label>
-            <input type="text" id="encomenda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" required>
+            <input type="text" id="encomenda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" autocapitalize="words" enterkeyhint="next" required>
           </div>
           <div class="field">
             <label>Itens</label>
@@ -369,7 +202,7 @@
           </div>
           <div class="field">
             <label for="encomenda-obs">Observações</label>
-            <input type="text" id="encomenda-obs" placeholder="Ex: sem açúcar, entregar até 15h...">
+            <input type="text" id="encomenda-obs" placeholder="Ex: sem açúcar, entregar até 15h..." autocapitalize="sentences">
           </div>
           <div class="actions-form">
             <button type="submit" class="btn-primary" id="encomenda-btn-submit">Registrar encomenda</button>
@@ -381,29 +214,29 @@
     </section>
 
     <section id="view-clientes" class="view" hidden>
-      <div class="card">
+      <div class="card form-card">
         <h2 class="section-title" id="cliente-form-title">Novo cliente</h2>
-        <form id="cliente-form">
-          <div class="field"><label for="cliente-nome">Nome</label><input type="text" id="cliente-nome" required></div>
-          <div class="field"><label for="cliente-telefone">Telefone (opcional)</label><input type="tel" id="cliente-telefone" placeholder="(00) 00000-0000"></div>
-          <div class="field"><label for="cliente-obs">Observações</label><input type="text" id="cliente-obs" placeholder="Ex: sempre pede sem lactose"></div>
+        <form id="cliente-form" autocomplete="off">
+          <div class="field"><label for="cliente-nome">Nome</label><input type="text" id="cliente-nome" autocapitalize="words" required></div>
+          <div class="field"><label for="cliente-telefone">Telefone / WhatsApp (opcional)</label><input type="tel" id="cliente-telefone" inputmode="tel" placeholder="(00) 00000-0000"></div>
+          <div class="field"><label for="cliente-obs">Observações</label><input type="text" id="cliente-obs" placeholder="Ex: sempre pede sem lactose" autocapitalize="sentences"></div>
           <div class="actions-form">
             <button type="submit" class="btn-primary" id="cliente-btn-submit">Salvar cliente</button>
             <button type="button" class="btn-ghost" id="cliente-btn-cancel" hidden>Cancelar</button>
           </div>
         </form>
       </div>
-      <div class="search"><input type="text" id="cliente-busca" placeholder="Buscar cliente..."></div>
+      <div class="search"><input type="search" id="cliente-busca" placeholder="Buscar cliente..." enterkeyhint="search"></div>
       <div id="lista-clientes-view"></div>
     </section>
 
     <section id="view-produtos" class="view" hidden>
-      <div class="card">
+      <div class="card form-card">
         <h2 class="section-title" id="produto-form-title">Novo produto</h2>
-        <form id="produto-form">
-          <div class="field"><label for="produto-nome">Nome</label><input type="text" id="produto-nome" required></div>
+        <form id="produto-form" autocomplete="off">
+          <div class="field"><label for="produto-nome">Nome</label><input type="text" id="produto-nome" autocapitalize="sentences" required></div>
           <div class="row2">
-            <div class="field"><label for="produto-categoria">Categoria</label><input type="text" id="produto-categoria" placeholder="Ex: Bolos, Doces..." list="lista-categorias"></div>
+            <div class="field"><label for="produto-categoria">Categoria</label><input type="text" id="produto-categoria" placeholder="Ex: Bolos, Doces..." list="lista-categorias" autocapitalize="sentences"></div>
             <div class="field"><label for="produto-preco">Preço padrão</label><div class="valor-wrap"><span>R$</span><input type="text" id="produto-preco" inputmode="decimal" placeholder="0,00" required></div></div>
           </div>
           <div class="field">
@@ -416,51 +249,49 @@
           </div>
         </form>
       </div>
-      <div class="search"><input type="text" id="produto-busca" placeholder="Buscar produto..."></div>
+      <div class="search"><input type="search" id="produto-busca" placeholder="Buscar produto..." enterkeyhint="search"></div>
       <div id="lista-produtos-view"></div>
     </section>
 
     <section id="view-custos" class="view" hidden>
-      <div class="pill-nav">
-        <button type="button" data-sub="compras" class="active">Compras</button>
-        <button type="button" data-sub="receitas">Fichas técnicas</button>
+      <div class="pill-nav" role="tablist">
+        <button type="button" data-sub="compras" class="active" role="tab" aria-selected="true">Compras</button>
+        <button type="button" data-sub="receitas" role="tab" aria-selected="false">Fichas técnicas</button>
       </div>
 
       <div id="sub-compras" class="subview">
-        <div class="card">
+        <div class="card form-card">
           <h2 class="section-title">Registrar compra de insumo</h2>
-          <form id="compra-form">
-            <div class="field"><label for="compra-insumo">Insumo</label><input type="text" id="compra-insumo" list="lista-insumos" placeholder="Ex: Farinha de Trigo" required></div>
+          <form id="compra-form" autocomplete="off">
+            <div class="field"><label for="compra-insumo">Insumo</label><input type="text" id="compra-insumo" list="lista-insumos" placeholder="Ex: Farinha de Trigo" autocapitalize="sentences" required></div>
             <div class="row3">
               <div class="field"><label for="compra-qtd">Qtd comprada</label><input type="text" id="compra-qtd" inputmode="decimal" placeholder="5000"></div>
-              <div class="field"><label for="compra-unidade">Unidade</label><input type="text" id="compra-unidade" list="lista-unidades" placeholder="G"></div>
+              <div class="field"><label for="compra-unidade">Unidade</label><input type="text" id="compra-unidade" list="lista-unidades" placeholder="G" autocapitalize="characters"></div>
               <div class="field"><label for="compra-valor">Valor pago</label><div class="valor-wrap"><span>R$</span><input type="text" id="compra-valor" inputmode="decimal" placeholder="0,00"></div></div>
             </div>
             <div class="field"><label for="compra-data">Data</label><input type="date" id="compra-data" required></div>
             <div class="actions-form"><button type="submit" class="btn-primary">Adicionar compra</button></div>
           </form>
         </div>
-        <div class="card" style="margin-top:14px;">
+        <div class="card mt">
           <h2 class="section-title">Custo por insumo</h2>
           <div class="table-wrap"><table class="resumo" id="tabela-resumo-insumos"></table></div>
         </div>
-        <div class="card" style="margin-top:14px;">
+        <div class="card mt">
           <h2 class="section-title">Histórico de compras</h2>
           <div id="lista-compras"></div>
         </div>
       </div>
 
       <div id="sub-receitas" class="subview" hidden>
-        <div class="card">
+        <div class="card form-card">
           <h2 class="section-title" id="receita-form-title">Nova ficha técnica</h2>
-          <form id="receita-form">
-            <div class="field"><label for="receita-nome">Nome da receita/produto</label><input type="text" id="receita-nome" required></div>
-            <div class="row2">
+          <form id="receita-form" autocomplete="off">
+            <div class="field"><label for="receita-nome">Nome da receita/produto</label><input type="text" id="receita-nome" autocapitalize="sentences" required></div>
+            <div class="row3 receita-meta">
               <div class="field"><label for="receita-rendimento">Rendimento</label><input type="text" id="receita-rendimento" placeholder="Ex: 1 forma média"></div>
-              <div class="row2">
-                <div class="field"><label for="receita-margem1">Margem A (x)</label><input type="text" id="receita-margem1" inputmode="decimal" placeholder="1,5"></div>
-                <div class="field"><label for="receita-margem2">Margem B (x)</label><input type="text" id="receita-margem2" inputmode="decimal" placeholder="2"></div>
-              </div>
+              <div class="field"><label for="receita-margem1">Margem A (x)</label><input type="text" id="receita-margem1" inputmode="decimal" placeholder="1,5"></div>
+              <div class="field"><label for="receita-margem2">Margem B (x)</label><input type="text" id="receita-margem2" inputmode="decimal" placeholder="2"></div>
             </div>
             <div class="field">
               <label>Insumos usados</label>
@@ -479,1185 +310,25 @@
     </section>
   </main>
 
-  <nav class="bottomnav">
-    <div class="sidebar-brand"><span class="mark">🍰</span><h1>Caderninho Completo</h1></div>
-    <button type="button" data-tab="painel" class="active"><span class="ic">📊</span>Painel</button>
-    <button type="button" data-tab="vendas"><span class="ic">🛒</span>Vendas</button>
-    <button type="button" data-tab="encomendas"><span class="ic">📦</span>Pedidos</button>
-    <button type="button" data-tab="clientes"><span class="ic">👥</span>Clientes</button>
-    <button type="button" data-tab="produtos"><span class="ic">🎂</span>Produtos</button>
-    <button type="button" data-tab="custos"><span class="ic">🧾</span>Custos</button>
+  <nav class="bottomnav" aria-label="Seções do app">
+    <div class="sidebar-brand"><span class="mark" aria-hidden="true">🍰</span><h1>Caderninho Completo</h1></div>
+    <button type="button" data-tab="painel" class="active" aria-current="page"><span class="ic" aria-hidden="true">📊</span>Painel</button>
+    <button type="button" data-tab="vendas"><span class="ic" aria-hidden="true">🛒</span>Vendas</button>
+    <button type="button" data-tab="encomendas"><span class="ic" aria-hidden="true">📦</span>Pedidos</button>
+    <button type="button" data-tab="clientes"><span class="ic" aria-hidden="true">👥</span>Clientes</button>
+    <button type="button" data-tab="produtos"><span class="ic" aria-hidden="true">🎂</span>Produtos</button>
+    <button type="button" data-tab="custos"><span class="ic" aria-hidden="true">🧾</span>Custos</button>
   </nav>
 
   <datalist id="lista-clientes"></datalist>
   <datalist id="lista-categorias"></datalist>
   <datalist id="lista-insumos"></datalist>
+  <datalist id="lista-produtos-catalogo"></datalist>
   <datalist id="lista-unidades">
     <option value="G"><option value="ML"><option value="UN"><option value="KG"><option value="L"><option value="MIN">
   </datalist>
 </div>
 
-<div class="toast" id="toast"></div>
-
-<script>
-(function(){
-  "use strict";
-  var STORAGE_KEY = "confeitariaControleV1";
-  var OLD_KEY = "caderninhoVendasV1";
-  var SEED_DATA = {"compras":[{"id":"1a0ab7e759d3fe67f","data":"2026-07-09","insumoNome":"Abacaxi","unidade":"UN","quantidade":1,"valorPago":8.99},{"id":"1a0ab7e759dc622ae","data":"2026-07-09","insumoNome":"Açúcar","unidade":"G","quantidade":5000,"valorPago":18.99},{"id":"1a0ab7e759d47eff0","data":"2026-07-09","insumoNome":"Água","unidade":"ML","quantidade":99999,"valorPago":0},{"id":"1a0ab7e759d4d2525","data":"2026-07-09","insumoNome":"Cenoura","unidade":"G","quantidade":1000,"valorPago":4.99},{"id":"1a0ab7e759d22f50f","data":"2026-07-09","insumoNome":"Chocolate em pó","unidade":"G","quantidade":99999,"valorPago":0},{"id":"1a0ab7e759db5f586","data":"2026-07-09","insumoNome":"Coco Ralado","unidade":"G","quantidade":100,"valorPago":4.9},{"id":"1a0ab7e759d542dc3","data":"2026-07-09","insumoNome":"Costela","unidade":"G","quantidade":3368,"valorPago":124.58},{"id":"1a0ab7e75a5929ad8","data":"2026-06-02","insumoNome":"Creme de Leite","unidade":"G","quantidade":200,"valorPago":3.99},{"id":"1a0ab7e75a5feaffa","data":"2026-07-09","insumoNome":"Creme de Leite","unidade":"G","quantidade":200,"valorPago":3.9},{"id":"1a0ab7e75a5438ea6","data":"2026-06-01","insumoNome":"Farinha de Trigo","unidade":"G","quantidade":5000,"valorPago":22.9},{"id":"1a0ab7e75a57cf8f9","data":"2026-07-09","insumoNome":"Farinha de Trigo","unidade":"G","quantidade":5000,"valorPago":22.9},{"id":"1a0ab7e75a5684ce4","data":"2026-07-09","insumoNome":"Fermento Químico","unidade":"G","quantidade":100,"valorPago":4.59},{"id":"1a0ab7e75a5d053e1","data":"2026-07-09","insumoNome":"Granulado","unidade":"G","quantidade":500,"valorPago":13.99},{"id":"1a0ab7e75a56a7f00","data":"2026-07-09","insumoNome":"Leite","unidade":"ML","quantidade":1000,"valorPago":4.99},{"id":"1a0ab7e75a533455d","data":"2026-07-09","insumoNome":"Leite Condensado","unidade":"G","quantidade":395,"valorPago":7.19},{"id":"1a0ab7e75a5a1518e","data":"2026-01-01","insumoNome":"Luz","unidade":"H","quantidade":1,"valorPago":0.015},{"id":"1a0ab7e75a5cdc538","data":"2026-01-01","insumoNome":"M.O","unidade":"H","quantidade":60,"valorPago":10},{"id":"1a0ab7e75a5fbbf40","data":"2026-07-09","insumoNome":"Manteiga","unidade":"G","quantidade":400,"valorPago":19.8},{"id":"1a0ab7e75a51cd221","data":"2026-06-01","insumoNome":"Margarina","unidade":"G","quantidade":1000,"valorPago":17.99},{"id":"1a0ab7e75a5ceb94c","data":"2026-06-02","insumoNome":"Milho","unidade":"G","quantidade":170,"valorPago":3.9},{"id":"1a0ab7e75a5461672","data":"2026-06-02","insumoNome":"Molho de Tomate","unidade":"G","quantidade":300,"valorPago":2.79},{"id":"1a0ab7e75a5f43e93","data":"2026-06-02","insumoNome":"Nescau","unidade":"G","quantidade":350,"valorPago":10.49},{"id":"1a0ab7e75a562be8e","data":"2026-07-09","insumoNome":"Óleo","unidade":"ML","quantidade":900,"valorPago":7.99},{"id":"1a0ab7e75a573f7c0","data":"2026-06-01","insumoNome":"Ovo","unidade":"UN","quantidade":12,"valorPago":9.99},{"id":"1a0ab7e75a51bc75f","data":"2026-07-09","insumoNome":"Ovo","unidade":"UN","quantidade":30,"valorPago":23.9},{"id":"1a0ab7e75a5a9b4a5","data":"2026-06-02","insumoNome":"Peito de Frango","unidade":"G","quantidade":1000,"valorPago":23.99},{"id":"1a0ab7e75a5a629b6","data":"2026-06-02","insumoNome":"Requeijão","unidade":"G","quantidade":400,"valorPago":18.9},{"id":"1a0ab7e75a557e4c4","data":"2026-07-09","insumoNome":"Requeijão","unidade":"G","quantidade":400,"valorPago":9.39},{"id":"1a0ab7e75a54ff575","data":"2026-09-15","insumoNome":"Açúcar Mascavo","unidade":"G","quantidade":1000,"valorPago":8},{"id":"1a0ab7e75a5a5c9c2","data":"2026-09-15","insumoNome":"Bicarbornato de Sódio","unidade":"G","quantidade":500,"valorPago":11.19},{"id":"1a0ab7e75a5aff2e4","data":"2026-09-15","insumoNome":"Gostas de Chocolate","unidade":"G","quantidade":1000,"valorPago":36.47},{"id":"1a0ab7e75a5917ee0","data":"2026-09-15","insumoNome":"Kinder Triturado","unidade":"G","quantidade":43,"valorPago":9.9},{"id":"1a0ab7e75a5894d1b","data":"2026-09-15","insumoNome":"Chocolate branco","unidade":"G","quantidade":80,"valorPago":8.99},{"id":"1a0ab7e75a5b0115a","data":"2026-09-15","insumoNome":"Sal","unidade":"G","quantidade":99999,"valorPago":0},{"id":"1a0ab7e75a5797baa","data":"2026-09-15","insumoNome":"Queijo","unidade":"G","quantidade":1000,"valorPago":52.9},{"id":"1a0ab7e75a53d3c92","data":"2026-09-15","insumoNome":"Farinha de Aveia","unidade":"G","quantidade":170,"valorPago":4.99},{"id":"1a0ab7e75a5b157d5","data":"2026-09-15","insumoNome":"Maçã","unidade":"G","quantidade":1000,"valorPago":9.9},{"id":"1a0ab7e75a5969418","data":"2026-09-15","insumoNome":"Castanha","unidade":"G","quantidade":1000,"valorPago":72},{"id":"1a0ab7e75a5950f19","data":"2026-09-15","insumoNome":"Nozes","unidade":"G","quantidade":1000,"valorPago":58},{"id":"1a0ab7e75a5da3f32","data":"2026-09-15","insumoNome":"Banana","unidade":"G","quantidade":1000,"valorPago":5.09},{"id":"1a0ab7e75a5e09301","data":"2026-09-15","insumoNome":"Amendoim","unidade":"G","quantidade":500,"valorPago":20.5}],"receitas":[{"id":"1a0ab7e75a535b900","nome":"Empadão de Frango","rendimento":"1 Torta Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":1000},{"etapa":"Massa","insumoNome":"Margarina","quantidade":500},{"etapa":"Massa","insumoNome":"Ovo","quantidade":2},{"etapa":"Recheio","insumoNome":"Peito de Frango","quantidade":1000},{"etapa":"Recheio","insumoNome":"Requeijão","quantidade":100},{"etapa":"Recheio","insumoNome":"Molho de Tomate","quantidade":300},{"etapa":"Recheio","insumoNome":"Milho","quantidade":170},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Produção","insumoNome":"M.O","quantidade":60},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a513c2e9","nome":"Empadão de Costela","rendimento":"1 Torta Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":500},{"etapa":"Massa","insumoNome":"Margarina","quantidade":250},{"etapa":"Massa","insumoNome":"Ovo","quantidade":1},{"etapa":"Recheio","insumoNome":"Costela","quantidade":2184.17},{"etapa":"Recheio","insumoNome":"Requeijão","quantidade":50},{"etapa":"Produção","insumoNome":"M.O","quantidade":60},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a5d2984b","nome":"Toalha Felpuda","rendimento":"1 Forma Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":2},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":90},{"etapa":"Massa","insumoNome":"Óleo","quantidade":50},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":120},{"etapa":"Massa","insumoNome":"Leite","quantidade":120},{"etapa":"Recheio","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Recheio","insumoNome":"Coco Ralado","quantidade":100},{"etapa":"Recheio","insumoNome":"Abacaxi","quantidade":1},{"etapa":"Produção","insumoNome":"M.O","quantidade":60},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a547a81e","nome":"Toalha Felpuda","rendimento":"1 Forma Grande","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":4},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":180},{"etapa":"Massa","insumoNome":"Óleo","quantidade":100},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":240},{"etapa":"Massa","insumoNome":"Leite","quantidade":240},{"etapa":"Recheio","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":400},{"etapa":"Recheio","insumoNome":"Coco Ralado","quantidade":200},{"etapa":"Recheio","insumoNome":"Abacaxi","quantidade":2},{"etapa":"Produção","insumoNome":"M.O","quantidade":60},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a5368b58","nome":"Bolo de Cenoura","rendimento":"1 Forma Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Cenoura","quantidade":200},{"etapa":"Massa","insumoNome":"Ovo","quantidade":4},{"etapa":"Massa","insumoNome":"Óleo","quantidade":125},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":250},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":280},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Cobertura","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Cobertura","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Cobertura","insumoNome":"Nescau","quantidade":80},{"etapa":"Cobertura","insumoNome":"Granulado","quantidade":100},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a51c86f8","nome":"Bolo de Cenoura Cobertura Dura","rendimento":"1 Forma Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Cenoura","quantidade":200},{"etapa":"Massa","insumoNome":"Ovo","quantidade":4},{"etapa":"Massa","insumoNome":"Óleo","quantidade":125},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":250},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":280},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Cobertura","insumoNome":"Açúcar","quantidade":240},{"etapa":"Cobertura","insumoNome":"Nescau","quantidade":240},{"etapa":"Cobertura","insumoNome":"Margarina","quantidade":50},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a5f31c8d","nome":"Bolo de chocolate","rendimento":"1 Forma Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Água","quantidade":240},{"etapa":"Massa","insumoNome":"Óleo","quantidade":200},{"etapa":"Massa","insumoNome":"Ovo","quantidade":2},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":180},{"etapa":"Massa","insumoNome":"Nescau","quantidade":120},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":240},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Cobertura","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Cobertura","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Cobertura","insumoNome":"Nescau","quantidade":100},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a554de29","nome":"Bolo de chocolate cobertura dura","rendimento":"1 Forma Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Água","quantidade":240},{"etapa":"Massa","insumoNome":"Óleo","quantidade":200},{"etapa":"Massa","insumoNome":"Ovo","quantidade":2},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":180},{"etapa":"Massa","insumoNome":"Nescau","quantidade":120},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":240},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Cobertura","insumoNome":"Açúcar","quantidade":240},{"etapa":"Cobertura","insumoNome":"Nescau","quantidade":240},{"etapa":"Cobertura","insumoNome":"Margarina","quantidade":50},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a57000c0","nome":"Bolo de chocolate cobertura dura","rendimento":"1 Forma Pequena","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Água","quantidade":120},{"etapa":"Massa","insumoNome":"Óleo","quantidade":100},{"etapa":"Massa","insumoNome":"Ovo","quantidade":1},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":90},{"etapa":"Massa","insumoNome":"Nescau","quantidade":60},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":120},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":7.5},{"etapa":"Cobertura","insumoNome":"Açúcar","quantidade":240},{"etapa":"Cobertura","insumoNome":"Nescau","quantidade":240},{"etapa":"Cobertura","insumoNome":"Margarina","quantidade":50},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a57ebc73","nome":"Cookies de kinder","rendimento":"1 Receita","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Manteiga","quantidade":130},{"etapa":"Massa","insumoNome":"Açúcar Mascavo","quantidade":100},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":75},{"etapa":"Massa","insumoNome":"Ovo","quantidade":1},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":300},{"etapa":"Massa","insumoNome":"Bicarbornato de Sódio","quantidade":0.5},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":1},{"etapa":"Massa","insumoNome":"Gostas de Chocolate","quantidade":200},{"etapa":"Recheio","insumoNome":"Kinder Triturado","quantidade":2},{"etapa":"Recheio","insumoNome":"Chocolate branco","quantidade":150},{"etapa":"Produção","insumoNome":"M.O","quantidade":120},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a58451dc","nome":"Torta salgada de liquidificador","rendimento":"1 Receita","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":3},{"etapa":"Massa","insumoNome":"Leite","quantidade":500},{"etapa":"Massa","insumoNome":"Óleo","quantidade":200},{"etapa":"Massa","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":720},{"etapa":"Massa","insumoNome":"Queijo","quantidade":60},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Massa","insumoNome":"M.O","quantidade":30},{"etapa":"Recheio","insumoNome":"Luz","quantidade":30},{"etapa":"Recheio","insumoNome":"Peito de Frango","quantidade":500}]},{"id":"1a0ab7e75a53cccda","nome":"Bolo de Maçã sem glutem","rendimento":"1 Receita","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":3},{"etapa":"Massa","insumoNome":"Margarina","quantidade":90},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":240},{"etapa":"Massa","insumoNome":"Leite","quantidade":240},{"etapa":"Massa","insumoNome":"Farinha de Aveia","quantidade":480},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Massa","insumoNome":"Nozes","quantidade":80},{"etapa":"Massa","insumoNome":"Castanha","quantidade":60},{"etapa":"Massa","insumoNome":"Maçã","quantidade":480},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a53129ba","nome":"Bolo de Banana sem glutem","rendimento":"1 Receita","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Banana","quantidade":450},{"etapa":"Massa","insumoNome":"Ovo","quantidade":3},{"etapa":"Massa","insumoNome":"Óleo","quantidade":120},{"etapa":"Massa","insumoNome":"Farinha de Aveia","quantidade":360},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Produção","insumoNome":"M.O","quantidade":30},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a5b101b7","nome":"Bolo de Amendoim Pequeno","rendimento":"1 Receita Pequena","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":2},{"etapa":"Massa","insumoNome":"Leite","quantidade":120},{"etapa":"Massa","insumoNome":"Óleo","quantidade":120},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":90},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":120},{"etapa":"Massa","insumoNome":"Amendoim","quantidade":60},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":15},{"etapa":"Recheio","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Recheio","insumoNome":"Amendoim","quantidade":60},{"etapa":"Produção","insumoNome":"M.O","quantidade":45},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a5321754","nome":"Bolo de Amendoim Média","rendimento":"1 Receita Média","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":6},{"etapa":"Massa","insumoNome":"Leite","quantidade":240},{"etapa":"Massa","insumoNome":"Óleo","quantidade":240},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":18},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":240},{"etapa":"Massa","insumoNome":"Amendoim","quantidade":75},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":30},{"etapa":"Recheio","insumoNome":"Leite Condensado","quantidade":395},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":200},{"etapa":"Recheio","insumoNome":"Amendoim","quantidade":75},{"etapa":"Produção","insumoNome":"M.O","quantidade":45},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]},{"id":"1a0ab7e75a566ae34","nome":"Bolo de Amendoim Grande","rendimento":"1 Receita Grande","margem1":1.5,"margem2":2,"itens":[{"etapa":"Massa","insumoNome":"Ovo","quantidade":8},{"etapa":"Massa","insumoNome":"Leite","quantidade":480},{"etapa":"Massa","insumoNome":"Óleo","quantidade":480},{"etapa":"Massa","insumoNome":"Açúcar","quantidade":360},{"etapa":"Massa","insumoNome":"Farinha de Trigo","quantidade":480},{"etapa":"Massa","insumoNome":"Amendoim","quantidade":240},{"etapa":"Massa","insumoNome":"Fermento Químico","quantidade":60},{"etapa":"Recheio","insumoNome":"Leite Condensado","quantidade":790},{"etapa":"Recheio","insumoNome":"Creme de Leite","quantidade":400},{"etapa":"Recheio","insumoNome":"Amendoim","quantidade":240},{"etapa":"Produção","insumoNome":"M.O","quantidade":45},{"etapa":"Produção","insumoNome":"Luz","quantidade":60}]}]};
-
-  var state = {vendas:[], clientes:[], produtos:[], encomendas:[], compras:[], receitas:[], pagamentos:[]};
-  var editingVendaId = null, editingEncomendaId = null, editingClienteId = null, editingProdutoId = null, editingReceitaId = null;
-  var confirmDelete = {type:null, id:null};
-  var cartVenda = [];
-  var cartEncomenda = [];
-  var cartReceita = [];
-  var expandedClienteId = null;
-
-  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
-  function todayISO(){
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-  }
-  function parseValor(str){
-    if(typeof str !== "string" || str.trim()==="") return 0;
-    var cleaned = str.trim().replace(/\s/g,"");
-    if(cleaned.indexOf(",") > -1 && cleaned.indexOf(".") > -1){ cleaned = cleaned.replace(/\./g,"").replace(",","."); }
-    else if(cleaned.indexOf(",") > -1){ cleaned = cleaned.replace(",","."); }
-    var n = parseFloat(cleaned);
-    return isNaN(n) ? 0 : n;
-  }
-  function formatBRL(n){ return (n||0).toLocaleString("pt-BR",{style:"currency", currency:"BRL"}); }
-  function formatUnitCost(n){
-    n = n || 0;
-    if(Math.abs(n) >= 0.1 || n === 0) return formatBRL(n);
-    var s = n.toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
-    var parts = s.split(".");
-    var dec = parts[1] || "";
-    while(dec.length < 2) dec += "0";
-    return "R$ " + parts[0] + "," + dec;
-  }
-  function escapeHtml(s){
-    return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
-  }
-  function formatDayLabel(iso){
-    var todayS = todayISO();
-    var yestD = new Date(); yestD.setDate(yestD.getDate()-1);
-    var yestS = yestD.getFullYear()+"-"+String(yestD.getMonth()+1).padStart(2,"0")+"-"+String(yestD.getDate()).padStart(2,"0");
-    if(iso === todayS) return "Hoje";
-    if(iso === yestS) return "Ontem";
-    var parts = iso.split("-").map(Number);
-    var d = new Date(parts[0], parts[1]-1, parts[2]);
-    var label = d.toLocaleDateString("pt-BR",{weekday:"short", day:"numeric", month:"short"});
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  }
-  function formatDateBR(iso){
-    if(!iso) return "";
-    return iso.split("-").reverse().join("/");
-  }
-
-  function loadState(){
-    try{
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        var parsed = JSON.parse(raw);
-        Object.keys(state).forEach(function(k){ if(Array.isArray(parsed[k])) state[k] = parsed[k]; });
-        return;
-      }
-    }catch(e){}
-    migrateOld();
-    if(state.compras.length === 0 && state.receitas.length === 0){
-      try{
-        state.compras = JSON.parse(JSON.stringify(SEED_DATA.compras));
-        state.receitas = JSON.parse(JSON.stringify(SEED_DATA.receitas));
-      }catch(e){}
-    }
-    saveState();
-  }
-  function migrateOld(){
-    try{
-      var raw = localStorage.getItem(OLD_KEY);
-      if(!raw) return;
-      var old = JSON.parse(raw);
-      if(!Array.isArray(old) || old.length === 0) return;
-      old.forEach(function(v){
-        if(!v || !v.nome) return;
-        var clienteId = findOrCreateCliente(v.nome);
-        state.vendas.push({
-          id: v.id || uid(),
-          data: v.data || todayISO(),
-          clienteId: clienteId,
-          clienteNome: v.nome,
-          itens: [{produto: v.produto || "Item", quantidade: 1, precoUnit: v.valor || 0}],
-          total: v.valor || 0,
-          formaPagamento: "Dinheiro",
-          status: "pago"
-        });
-        if(v.produto && !state.produtos.some(function(p){return p.nome.toLowerCase()===String(v.produto).toLowerCase();})){
-          state.produtos.push({id:uid(), nome:v.produto, categoria:"", preco:v.valor||0, receitaId:""});
-        }
-      });
-      saveState();
-    }catch(e){}
-  }
-  function saveState(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
-    if(fileHandle && fileStorageActive){ writeToFileHandle(); }
-  }
-
-  // ---------- ARMAZENAMENTO EM ARQUIVO (OneDrive, no PC) ----------
-  var hasFS = (typeof window.showSaveFilePicker === "function" && typeof window.showOpenFilePicker === "function");
-  var fileHandle = null;
-  var fileStorageActive = false;
-
-  function idbGet(key){
-    return new Promise(function(resolve){
-      try{
-        var req = indexedDB.open("confeitariaFS", 1);
-        req.onupgradeneeded = function(){ req.result.createObjectStore("kv"); };
-        req.onsuccess = function(){
-          var tx = req.result.transaction("kv","readonly");
-          var g = tx.objectStore("kv").get(key);
-          g.onsuccess = function(){ resolve(g.result || null); };
-          g.onerror = function(){ resolve(null); };
-        };
-        req.onerror = function(){ resolve(null); };
-      }catch(e){ resolve(null); }
-    });
-  }
-  function idbSet(key, value){
-    return new Promise(function(resolve){
-      try{
-        var req = indexedDB.open("confeitariaFS", 1);
-        req.onupgradeneeded = function(){ req.result.createObjectStore("kv"); };
-        req.onsuccess = function(){
-          var tx = req.result.transaction("kv","readwrite");
-          tx.objectStore("kv").put(value, key);
-          tx.oncomplete = function(){ resolve(true); };
-          tx.onerror = function(){ resolve(false); };
-        };
-        req.onerror = function(){ resolve(false); };
-      }catch(e){ resolve(false); }
-    });
-  }
-
-  async function writeToFileHandle(){
-    if(!fileHandle) return;
-    try{
-      var writable = await fileHandle.createWritable();
-      await writable.write(JSON.stringify(state, null, 2));
-      await writable.close();
-    }catch(e){}
-  }
-  async function loadFromFileHandle(){
-    try{
-      var file = await fileHandle.getFile();
-      var text = await file.text();
-      if(text && text.trim()){
-        var parsed = JSON.parse(text);
-        Object.keys(state).forEach(function(k){ if(Array.isArray(parsed[k])) state[k] = parsed[k]; });
-      } else {
-        await writeToFileHandle();
-      }
-    }catch(e){
-      showToast("Não consegui ler o arquivo conectado.");
-    }
-  }
-
-  function renderStorageCard(){
-    var statusEl = document.getElementById("storage-status");
-    var actionsEl = document.getElementById("storage-actions");
-    if(!hasFS){
-      statusEl.textContent = "Os dados estão salvos só neste navegador. Pra sincronizar com o OneDrive automaticamente, abra o arquivo baixado no Chrome ou Edge do computador (esse recurso não funciona no celular nem em todos os navegadores).";
-      actionsEl.innerHTML = "";
-      return;
-    }
-    if(fileStorageActive && fileHandle){
-      statusEl.innerHTML = 'Conectado — os dados salvam automaticamente em <strong>'+escapeHtml(fileHandle.name)+'</strong>. Se esse arquivo estiver numa pasta do OneDrive, ele sincroniza sozinho.';
-      actionsEl.innerHTML = '<button type="button" class="btn-ghost" id="btn-storage-disconnect" style="flex:1;">Desconectar</button>';
-      var dc = document.getElementById("btn-storage-disconnect");
-      if(dc) dc.onclick = async function(){ fileHandle = null; fileStorageActive = false; await idbSet("fileHandle", null); renderStorageCard(); showToast("Desconectado. Voltando a salvar só neste navegador."); };
-    } else if(fileHandle && !fileStorageActive){
-      statusEl.innerHTML = 'Havia um arquivo conectado (<strong>'+escapeHtml(fileHandle.name)+'</strong>), mas preciso que você autorize de novo.';
-      actionsEl.innerHTML = '<button type="button" class="btn-primary" id="btn-storage-reconnect" style="flex:1;">Reconectar</button>';
-      var rc = document.getElementById("btn-storage-reconnect");
-      if(rc) rc.onclick = async function(){
-        try{
-          var perm = await fileHandle.requestPermission({mode:"readwrite"});
-          if(perm === "granted"){
-            fileStorageActive = true;
-            await loadFromFileHandle();
-            renderAll();
-            renderStorageCard();
-            showToast("Reconectado!");
-          } else {
-            showToast("Permissão não concedida.");
-          }
-        }catch(e){ showToast("Não consegui reconectar."); }
-      };
-    } else {
-      statusEl.textContent = "Os dados estão salvos só neste navegador. Você pode conectar um arquivo dentro da sua pasta do OneDrive pra manter tudo sincronizado e com backup automático.";
-      actionsEl.innerHTML = '<button type="button" class="btn-ghost" id="btn-storage-new" style="flex:1;">Criar arquivo novo</button><button type="button" class="btn-ghost" id="btn-storage-open" style="flex:1;">Usar arquivo existente</button>';
-      var bn = document.getElementById("btn-storage-new");
-      var bo = document.getElementById("btn-storage-open");
-      if(bn) bn.onclick = async function(){
-        try{
-          var handle = await window.showSaveFilePicker({suggestedName:"caderninho-dados.json", types:[{description:"JSON", accept:{"application/json":[".json"]}}]});
-          fileHandle = handle; fileStorageActive = true;
-          await idbSet("fileHandle", handle);
-          await writeToFileHandle();
-          renderStorageCard();
-          showToast("Arquivo criado e conectado! Escolha uma pasta do OneDrive pra manter sincronizado.");
-        }catch(e){}
-      };
-      if(bo) bo.onclick = async function(){
-        try{
-          var handles = await window.showOpenFilePicker({types:[{description:"JSON", accept:{"application/json":[".json"]}}]});
-          var handle = handles[0];
-          var perm = await handle.requestPermission({mode:"readwrite"});
-          if(perm !== "granted"){ showToast("Permissão não concedida."); return; }
-          fileHandle = handle; fileStorageActive = true;
-          await idbSet("fileHandle", handle);
-          await loadFromFileHandle();
-          saveState();
-          renderAll();
-          renderStorageCard();
-          showToast("Conectado! Os dados desse arquivo foram carregados.");
-        }catch(e){}
-      };
-    }
-  }
-
-  async function initFileStorage(){
-    if(!hasFS) { renderStorageCard(); return; }
-    try{
-      var handle = await idbGet("fileHandle");
-      if(handle){
-        fileHandle = handle;
-        var perm = await handle.queryPermission({mode:"readwrite"});
-        if(perm === "granted"){
-          fileStorageActive = true;
-          await loadFromFileHandle();
-          renderAll();
-        }
-      }
-    }catch(e){}
-    renderStorageCard();
-  }
-
-  function findOrCreateCliente(nome){
-    var nomeTrim = (nome||"").trim();
-    if(!nomeTrim) return null;
-    var existing = state.clientes.find(function(c){ return c.nome.trim().toLowerCase() === nomeTrim.toLowerCase(); });
-    if(existing) return existing.id;
-    var novo = {id:uid(), nome:nomeTrim, telefone:"", obs:""};
-    state.clientes.push(novo);
-    return novo.id;
-  }
-  function getCliente(id){ return state.clientes.find(function(c){return c.id===id;}); }
-
-  function computeSaldoCliente(clienteId){
-    var deve = state.vendas.filter(function(v){return v.clienteId===clienteId && v.status==="fiado";}).reduce(function(s,v){return s+v.total;},0);
-    var pago = state.pagamentos.filter(function(p){return p.clienteId===clienteId;}).reduce(function(s,p){return s+p.valor;},0);
-    return deve - pago;
-  }
-
-  function insumoKey(nome){ return (nome||"").trim().toLowerCase(); }
-  function computeInsumoStats(nome){
-    var key = insumoKey(nome);
-    var compras = state.compras.filter(function(c){ return insumoKey(c.insumoNome) === key; });
-    if(compras.length === 0) return {custoUltimo:0, custoMedio:0, unidade:""};
-    var withCusto = compras.map(function(c){ return {data:c.data||"", unidade:c.unidade, custo: c.quantidade>0 ? c.valorPago/c.quantidade : 0}; });
-    var soma = withCusto.reduce(function(s,c){return s+c.custo;},0);
-    var custoMedio = soma / withCusto.length;
-    var ordenado = withCusto.slice().sort(function(a,b){ return a.data.localeCompare(b.data); });
-    var ultimo = ordenado[ordenado.length-1];
-    return {custoUltimo: ultimo.custo, custoMedio: custoMedio, unidade: ultimo.unidade};
-  }
-  function listaInsumosUnicos(){
-    var nomes = Array.from(new Set(state.compras.map(function(c){return c.insumoNome;})));
-    return nomes.sort(function(a,b){return a.localeCompare(b);});
-  }
-  function computeReceitaCustos(receita){
-    var custoTotalUltimo = 0, custoTotalMedio = 0;
-    (receita.itens||[]).forEach(function(it){
-      var stats = computeInsumoStats(it.insumoNome);
-      custoTotalUltimo += (it.quantidade||0) * stats.custoUltimo;
-      custoTotalMedio += (it.quantidade||0) * stats.custoMedio;
-    });
-    var m1 = receita.margem1 || 1.5, m2 = receita.margem2 || 2;
-    return {custoTotalUltimo:custoTotalUltimo, custoTotalMedio:custoTotalMedio, precoSugerido1:custoTotalUltimo*m1, precoSugerido2:custoTotalUltimo*m2};
-  }
-
-  function showToast(msg){
-    var el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    setTimeout(function(){ el.classList.remove("show"); }, 2000);
-  }
-
-  // ---------- TAB NAV ----------
-  var tabs = ["painel","vendas","encomendas","clientes","produtos","custos"];
-  document.querySelectorAll("nav.bottomnav button").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var tab = btn.getAttribute("data-tab");
-      tabs.forEach(function(t){
-        document.getElementById("view-"+t).hidden = (t !== tab);
-      });
-      document.querySelectorAll("nav.bottomnav button").forEach(function(b){ b.classList.toggle("active", b===btn); });
-      renderAll();
-    });
-  });
-  document.querySelectorAll(".pill-nav button").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var sub = btn.getAttribute("data-sub");
-      document.getElementById("sub-compras").hidden = (sub !== "compras");
-      document.getElementById("sub-receitas").hidden = (sub !== "receitas");
-      document.querySelectorAll(".pill-nav button").forEach(function(b){ b.classList.toggle("active", b===btn); });
-    });
-  });
-
-  // ---------- CART ROWS (shared for venda/encomenda) ----------
-  function cartRowHtml(item, idx){
-    return '<div class="cart-row" data-idx="'+idx+'">'
-      + '<input type="text" data-field="produto" value="'+escapeHtml(item.produto)+'" placeholder="Produto" list="lista-produtos-catalogo" autocomplete="off">'
-      + '<input type="text" data-field="quantidade" value="'+escapeHtml(item.quantidade)+'" inputmode="decimal" placeholder="Qtd">'
-      + '<input type="text" data-field="precoUnit" value="'+(item.precoUnit?String(item.precoUnit).replace(".",","):"")+'" inputmode="decimal" placeholder="R$">'
-      + '<button type="button" class="rm" data-rm="'+idx+'">✕</button>'
-      + '</div>';
-  }
-  function renderCart(containerId, items){
-    document.getElementById(containerId).innerHTML = items.map(cartRowHtml).join("");
-  }
-  function cartTotal(items){
-    return items.reduce(function(s,it){ return s + (parseFloat(it.quantidade)||0) * (parseFloat(it.precoUnit)||0); },0);
-  }
-  function wireCart(containerId, totalId, items, onChange){
-    var el = document.getElementById(containerId);
-    el.addEventListener("focusin", function(e){
-      var field = e.target.getAttribute("data-field");
-      if(field === "quantidade" || field === "precoUnit"){ e.target.select(); }
-    });
-    el.addEventListener("input", function(e){
-      var field = e.target.getAttribute("data-field");
-      if(!field) return;
-      var row = e.target.closest(".cart-row");
-      if(!row) return;
-      var idx = parseInt(row.getAttribute("data-idx"),10);
-      if(isNaN(idx) || !items[idx]) return;
-      if(field === "produto"){
-        items[idx].produto = e.target.value;
-        var match = state.produtos.find(function(p){ return p.nome.trim().toLowerCase() === e.target.value.trim().toLowerCase(); });
-        if(match && !items[idx].precoUnit){
-          items[idx].precoUnit = match.preco;
-          var row = e.target.closest(".cart-row");
-          row.querySelector('[data-field="precoUnit"]').value = String(match.preco).replace(".",",");
-        }
-      } else if(field === "quantidade"){
-        items[idx].quantidade = parseValor(e.target.value.replace(",", "."));
-      } else if(field === "precoUnit"){
-        items[idx].precoUnit = parseValor(e.target.value);
-      }
-      document.getElementById(totalId).textContent = formatBRL(cartTotal(items));
-      if(onChange) onChange();
-    });
-    el.addEventListener("click", function(e){
-      var rm = e.target.getAttribute("data-rm");
-      if(rm == null) return;
-      items.splice(parseInt(rm,10),1);
-      renderCart(containerId, items);
-      document.getElementById(totalId).textContent = formatBRL(cartTotal(items));
-      if(onChange) onChange();
-    });
-  }
-  wireCart("venda-itens","venda-total",cartVenda);
-  wireCart("encomenda-itens","encomenda-total",cartEncomenda);
-
-  document.getElementById("venda-add-item").addEventListener("click", function(){
-    cartVenda.push({produto:"", quantidade:1, precoUnit:0});
-    renderCart("venda-itens", cartVenda);
-  });
-  document.getElementById("encomenda-add-item").addEventListener("click", function(){
-    cartEncomenda.push({produto:"", quantidade:1, precoUnit:0});
-    renderCart("encomenda-itens", cartEncomenda);
-  });
-
-  // ---------- VENDAS ----------
-  var elVendaForm = document.getElementById("venda-form");
-  function resetVendaForm(){
-    editingVendaId = null;
-    elVendaForm.reset();
-    document.getElementById("venda-data").value = todayISO();
-    cartVenda = []; cartVenda.push({produto:"", quantidade:1, precoUnit:0});
-    renderCart("venda-itens", cartVenda);
-    wireCart("venda-itens","venda-total",cartVenda);
-    document.getElementById("venda-total").textContent = formatBRL(0);
-    document.getElementById("venda-form-title").textContent = "Nova venda";
-    document.getElementById("venda-btn-submit").textContent = "Registrar venda";
-    document.getElementById("venda-btn-cancel").hidden = true;
-  }
-  elVendaForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var nome = document.getElementById("venda-cliente").value.trim();
-    var itensValidos = cartVenda.filter(function(it){ return it.produto.trim() && (parseFloat(it.quantidade)||0) > 0; });
-    if(!nome || itensValidos.length === 0){ showToast("Preencha o cliente e ao menos um item."); return; }
-    var clienteId = findOrCreateCliente(nome);
-    var forma = document.getElementById("venda-pagamento").value;
-    var total = cartTotal(itensValidos);
-    var data = document.getElementById("venda-data").value || todayISO();
-    var itens = itensValidos.map(function(it){ return {produto:it.produto.trim(), quantidade:parseFloat(it.quantidade)||0, precoUnit:parseFloat(it.precoUnit)||0}; });
-    if(editingVendaId){
-      state.vendas = state.vendas.map(function(v){
-        if(v.id === editingVendaId){
-          return Object.assign({}, v, {clienteId:clienteId, clienteNome:nome, itens:itens, total:total, formaPagamento:forma, status: forma==="Fiado"?"fiado":"pago", data:data});
-        }
-        return v;
-      });
-      showToast("Venda atualizada.");
-    } else {
-      state.vendas.push({id:uid(), data:data, clienteId:clienteId, clienteNome:nome, itens:itens, total:total, formaPagamento:forma, status: forma==="Fiado"?"fiado":"pago"});
-      showToast("Venda registrada!");
-    }
-    saveState();
-    resetVendaForm();
-    renderAll();
-  });
-  document.getElementById("venda-btn-cancel").addEventListener("click", resetVendaForm);
-
-  function renderVendas(){
-    var termo = document.getElementById("venda-busca").value.trim().toLowerCase();
-    var lista = state.vendas.filter(function(v){
-      if(!termo) return true;
-      var inNome = v.clienteNome.toLowerCase().indexOf(termo) > -1;
-      var inItens = v.itens.some(function(it){ return it.produto.toLowerCase().indexOf(termo) > -1; });
-      return inNome || inItens;
-    });
-
-    var todayS = todayISO(), mesAtual = todayS.slice(0,7);
-    document.getElementById("v-stat-hoje").textContent = formatBRL(state.vendas.filter(function(v){return v.data===todayS;}).reduce(function(s,v){return s+v.total;},0));
-    document.getElementById("v-stat-mes").textContent = formatBRL(state.vendas.filter(function(v){return v.data.slice(0,7)===mesAtual;}).reduce(function(s,v){return s+v.total;},0));
-    document.getElementById("v-stat-qtd").textContent = String(state.vendas.length);
-    document.getElementById("v-stat-fiado").textContent = formatBRL(state.vendas.filter(function(v){return v.status==="fiado";}).reduce(function(s,v){return s+v.total;},0));
-
-    var grupos = {};
-    lista.forEach(function(v){ (grupos[v.data] = grupos[v.data]||[]).push(v); });
-    var datas = Object.keys(grupos).sort().reverse();
-    var html = "";
-    if(datas.length === 0) html = '<div class="empty-note">Nenhuma venda registrada ainda.</div>';
-    datas.forEach(function(dataKey){
-      var itens = grupos[dataKey].slice().sort(function(a,b){ return (b.id||"").localeCompare(a.id||""); });
-      var totalDia = itens.reduce(function(s,v){return s+v.total;},0);
-      html += '<div class="day-group"><div class="day-head"><span>'+formatDayLabel(dataKey)+'</span><span class="day-total num">'+formatBRL(totalDia)+'</span></div>';
-      itens.forEach(function(v){
-        if(confirmDelete.type === "venda" && confirmDelete.id === v.id){
-          html += '<div class="confirm-row"><span>Excluir venda de '+escapeHtml(v.clienteNome)+'?</span><button type="button" class="yes" data-del-yes="venda:'+v.id+'">Excluir</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        } else {
-          var resumoItens = v.itens.map(function(it){ return it.quantidade+'x '+escapeHtml(it.produto); }).join(", ");
-          html += '<div class="item-card">'
-            + '<div class="item-top"><div class="who"><div class="nome">'+escapeHtml(v.clienteNome)+'</div><div class="sub">'+resumoItens+'</div></div>'
-            + '<div class="valor num">'+formatBRL(v.total)+'</div></div>'
-            + '<div class="item-detail"><div><span>'+escapeHtml(v.formaPagamento)+'</span><span class="badge '+v.status+'">'+(v.status==="fiado"?"Fiado":"Pago")+'</span></div></div>'
-            + '<div class="item-actions"><button type="button" class="icon-btn" data-edit-venda="'+v.id+'">✎</button><button type="button" class="icon-btn" data-del="venda:'+v.id+'">✕</button></div>'
-            + '</div>';
-        }
-      });
-      html += '</div>';
-    });
-    document.getElementById("lista-vendas").innerHTML = html;
-    renderVendasTable(lista);
-  }
-  function renderVendasTable(lista){
-    var ordenada = lista.slice().sort(function(a,b){ return (b.data+b.id).localeCompare(a.data+a.id); });
-    var html = '<table class="tabela-vendas"><thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>';
-    if(ordenada.length === 0){
-      html += '<tr><td colspan="7"><div class="empty-note">Nenhuma venda registrada ainda.</div></td></tr>';
-    }
-    var totalFiltrado = 0;
-    ordenada.forEach(function(v){
-      totalFiltrado += v.total;
-      if(confirmDelete.type === "venda" && confirmDelete.id === v.id){
-        html += '<tr><td colspan="7"><div class="confirm-row" style="margin:4px 0;"><span>Excluir venda de '+escapeHtml(v.clienteNome)+'?</span><button type="button" class="yes" data-del-yes="venda:'+v.id+'">Excluir</button><button type="button" class="no" data-del-no="1">Cancelar</button></div></td></tr>';
-        return;
-      }
-      var resumoItens = v.itens.map(function(it){ return it.quantidade+'x '+escapeHtml(it.produto); }).join(", ");
-      html += '<tr>'
-        + '<td class="num">'+formatDateBR(v.data)+'</td>'
-        + '<td>'+escapeHtml(v.clienteNome)+'</td>'
-        + '<td>'+resumoItens+'</td>'
-        + '<td>'+escapeHtml(v.formaPagamento)+'</td>'
-        + '<td><span class="badge '+v.status+'">'+(v.status==="fiado"?"Fiado":"Pago")+'</span></td>'
-        + '<td class="num">'+formatBRL(v.total)+'</td>'
-        + '<td style="white-space:nowrap; text-align:right;"><button type="button" class="icon-btn" data-edit-venda="'+v.id+'">✎</button> <button type="button" class="icon-btn" data-del="venda:'+v.id+'">✕</button></td>'
-        + '</tr>';
-    });
-    html += '</tbody>';
-    if(ordenada.length > 0){
-      html += '<tfoot><tr><td colspan="5" style="text-align:right; font-weight:700;">Total</td><td class="num" style="font-weight:700;">'+formatBRL(totalFiltrado)+'</td><td></td></tr></tfoot>';
-    }
-    html += '</table>';
-    document.getElementById("lista-vendas-table").innerHTML = html;
-  }
-  document.getElementById("venda-busca").addEventListener("input", renderVendas);
-  function onVendasListClick(e){
-    var editId = e.target.getAttribute("data-edit-venda");
-    if(editId){
-      var v = state.vendas.find(function(x){return x.id===editId;});
-      if(!v) return;
-      editingVendaId = v.id;
-      document.getElementById("venda-cliente").value = v.clienteNome;
-      document.getElementById("venda-pagamento").value = v.formaPagamento;
-      document.getElementById("venda-data").value = v.data;
-      cartVenda = v.itens.map(function(it){ return {produto:it.produto, quantidade:it.quantidade, precoUnit:it.precoUnit}; });
-      renderCart("venda-itens", cartVenda);
-      wireCart("venda-itens","venda-total",cartVenda);
-      document.getElementById("venda-total").textContent = formatBRL(cartTotal(cartVenda));
-      document.getElementById("venda-form-title").textContent = "Editar venda";
-      document.getElementById("venda-btn-submit").textContent = "Salvar alteração";
-      document.getElementById("venda-btn-cancel").hidden = false;
-      document.getElementById("venda-cliente").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    handleDeleteClicks(e);
-  }
-  document.getElementById("lista-vendas").addEventListener("click", onVendasListClick);
-  document.getElementById("lista-vendas-table").addEventListener("click", onVendasListClick);
-
-  // ---------- generic delete confirm handling ----------
-  function handleDeleteClicks(e){
-    var delKey = e.target.getAttribute("data-del");
-    var yesKey = e.target.getAttribute("data-del-yes");
-    var noKey = e.target.getAttribute("data-del-no");
-    if(delKey){
-      var parts = delKey.split(":");
-      confirmDelete = {type:parts[0], id:parts[1]};
-      renderAll();
-    } else if(yesKey){
-      var p2 = yesKey.split(":");
-      doDelete(p2[0], p2[1]);
-      confirmDelete = {type:null, id:null};
-      renderAll();
-    } else if(noKey){
-      confirmDelete = {type:null, id:null};
-      renderAll();
-    }
-  }
-  function doDelete(type, id){
-    if(type === "venda"){ state.vendas = state.vendas.filter(function(v){return v.id!==id;}); if(editingVendaId===id) resetVendaForm(); showToast("Venda excluída."); }
-    if(type === "encomenda"){ state.encomendas = state.encomendas.filter(function(v){return v.id!==id;}); if(editingEncomendaId===id) resetEncomendaForm(); showToast("Encomenda excluída."); }
-    if(type === "cliente"){ state.clientes = state.clientes.filter(function(v){return v.id!==id;}); if(editingClienteId===id) resetClienteForm(); showToast("Cliente removido."); }
-    if(type === "produto"){ state.produtos = state.produtos.filter(function(v){return v.id!==id;}); if(editingProdutoId===id) resetProdutoForm(); showToast("Produto removido."); }
-    if(type === "receita"){ state.receitas = state.receitas.filter(function(v){return v.id!==id;}); if(editingReceitaId===id) resetReceitaForm(); showToast("Ficha técnica removida."); }
-    if(type === "compra"){ state.compras = state.compras.filter(function(v){return v.id!==id;}); showToast("Compra removida."); }
-    saveState();
-  }
-
-  // ---------- ENCOMENDAS ----------
-  var elEncomendaForm = document.getElementById("encomenda-form");
-  function resetEncomendaForm(){
-    editingEncomendaId = null;
-    elEncomendaForm.reset();
-    document.getElementById("encomenda-entrega").value = todayISO();
-    cartEncomenda = []; cartEncomenda.push({produto:"", quantidade:1, precoUnit:0});
-    renderCart("encomenda-itens", cartEncomenda);
-    wireCart("encomenda-itens","encomenda-total",cartEncomenda);
-    document.getElementById("encomenda-total").textContent = formatBRL(0);
-    document.getElementById("encomenda-form-title").textContent = "Nova encomenda";
-    document.getElementById("encomenda-btn-submit").textContent = "Registrar encomenda";
-    document.getElementById("encomenda-btn-cancel").hidden = true;
-  }
-  elEncomendaForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var nome = document.getElementById("encomenda-cliente").value.trim();
-    var itensValidos = cartEncomenda.filter(function(it){ return it.produto.trim() && (parseFloat(it.quantidade)||0) > 0; });
-    if(!nome || itensValidos.length === 0){ showToast("Preencha o cliente e ao menos um item."); return; }
-    var clienteId = findOrCreateCliente(nome);
-    var total = cartTotal(itensValidos);
-    var entrega = document.getElementById("encomenda-entrega").value || todayISO();
-    var sinal = parseValor(document.getElementById("encomenda-sinal").value);
-    var obs = document.getElementById("encomenda-obs").value.trim();
-    var itens = itensValidos.map(function(it){ return {produto:it.produto.trim(), quantidade:parseFloat(it.quantidade)||0, precoUnit:parseFloat(it.precoUnit)||0}; });
-    if(editingEncomendaId){
-      state.encomendas = state.encomendas.map(function(v){
-        if(v.id === editingEncomendaId) return Object.assign({}, v, {clienteId:clienteId, clienteNome:nome, itens:itens, total:total, dataEntrega:entrega, sinal:sinal, obs:obs});
-        return v;
-      });
-      showToast("Encomenda atualizada.");
-    } else {
-      state.encomendas.push({id:uid(), clienteId:clienteId, clienteNome:nome, itens:itens, total:total, dataEntrega:entrega, status:"pendente", obs:obs, sinal:sinal, vendaGeradaId:null});
-      showToast("Encomenda registrada!");
-    }
-    saveState();
-    resetEncomendaForm();
-    renderAll();
-  });
-  document.getElementById("encomenda-btn-cancel").addEventListener("click", resetEncomendaForm);
-
-  var STATUS_LABELS = {pendente:"Pendente", em_producao:"Em produção", pronto:"Pronto", entregue:"Entregue", cancelado:"Cancelado"};
-  function renderEncomendas(){
-    var lista = state.encomendas.slice().sort(function(a,b){ return a.dataEntrega.localeCompare(b.dataEntrega); });
-    var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma encomenda registrada ainda.</div>';
-    lista.forEach(function(v){
-      if(confirmDelete.type === "encomenda" && confirmDelete.id === v.id){
-        html += '<div class="confirm-row"><span>Excluir encomenda de '+escapeHtml(v.clienteNome)+'?</span><button type="button" class="yes" data-del-yes="encomenda:'+v.id+'">Excluir</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        return;
-      }
-      var resumoItens = v.itens.map(function(it){ return it.quantidade+'x '+escapeHtml(it.produto); }).join(", ");
-      html += '<div class="item-card">'
-        + '<div class="item-top"><div class="who"><div class="nome">'+escapeHtml(v.clienteNome)+'</div><div class="sub">'+resumoItens+'</div></div>'
-        + '<div class="valor num">'+formatBRL(v.total)+'</div></div>'
-        + '<div class="item-detail"><div><span>Entrega: '+formatDateBR(v.dataEntrega)+'</span><span class="badge '+v.status+'">'+STATUS_LABELS[v.status]+'</span></div>';
-      if(v.sinal) html += '<div><span>Sinal pago</span><span class="num">'+formatBRL(v.sinal)+'</span></div>';
-      if(v.obs) html += '<div style="display:block;">'+escapeHtml(v.obs)+'</div>';
-      html += '</div>'
-        + '<div class="item-actions">'
-        + '<select data-status="'+v.id+'" class="btn-small" style="flex:1;">'
-        + Object.keys(STATUS_LABELS).map(function(s){ return '<option value="'+s+'"'+(s===v.status?" selected":"")+'>'+STATUS_LABELS[s]+'</option>'; }).join("")
-        + '</select>'
-        + '<button type="button" class="icon-btn" data-edit-encomenda="'+v.id+'">✎</button>'
-        + '<button type="button" class="icon-btn" data-del="encomenda:'+v.id+'">✕</button>'
-        + '</div></div>';
-    });
-    document.getElementById("lista-encomendas").innerHTML = html;
-  }
-  document.getElementById("lista-encomendas").addEventListener("click", function(e){
-    var editId = e.target.getAttribute("data-edit-encomenda");
-    if(editId){
-      var v = state.encomendas.find(function(x){return x.id===editId;});
-      if(!v) return;
-      editingEncomendaId = v.id;
-      document.getElementById("encomenda-cliente").value = v.clienteNome;
-      document.getElementById("encomenda-entrega").value = v.dataEntrega;
-      document.getElementById("encomenda-sinal").value = v.sinal ? String(v.sinal).replace(".",",") : "";
-      document.getElementById("encomenda-obs").value = v.obs || "";
-      cartEncomenda = v.itens.map(function(it){ return {produto:it.produto, quantidade:it.quantidade, precoUnit:it.precoUnit}; });
-      renderCart("encomenda-itens", cartEncomenda);
-      wireCart("encomenda-itens","encomenda-total",cartEncomenda);
-      document.getElementById("encomenda-total").textContent = formatBRL(cartTotal(cartEncomenda));
-      document.getElementById("encomenda-form-title").textContent = "Editar encomenda";
-      document.getElementById("encomenda-btn-submit").textContent = "Salvar alteração";
-      document.getElementById("encomenda-btn-cancel").hidden = false;
-      document.getElementById("encomenda-cliente").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    handleDeleteClicks(e);
-  });
-  document.getElementById("lista-encomendas").addEventListener("change", function(e){
-    var id = e.target.getAttribute("data-status");
-    if(!id) return;
-    state.encomendas = state.encomendas.map(function(v){ return v.id===id ? Object.assign({},v,{status:e.target.value}) : v; });
-    saveState();
-    renderAll();
-  });
-
-  // ---------- CLIENTES ----------
-  var elClienteForm = document.getElementById("cliente-form");
-  function resetClienteForm(){
-    editingClienteId = null;
-    elClienteForm.reset();
-    document.getElementById("cliente-form-title").textContent = "Novo cliente";
-    document.getElementById("cliente-btn-submit").textContent = "Salvar cliente";
-    document.getElementById("cliente-btn-cancel").hidden = true;
-  }
-  elClienteForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var nome = document.getElementById("cliente-nome").value.trim();
-    if(!nome){ showToast("Digite o nome do cliente."); return; }
-    var telefone = document.getElementById("cliente-telefone").value.trim();
-    var obs = document.getElementById("cliente-obs").value.trim();
-    if(editingClienteId){
-      state.clientes = state.clientes.map(function(c){ return c.id===editingClienteId ? Object.assign({},c,{nome:nome, telefone:telefone, obs:obs}) : c; });
-      showToast("Cliente atualizado.");
-    } else {
-      var dup = state.clientes.find(function(c){return c.nome.trim().toLowerCase()===nome.toLowerCase();});
-      if(dup){ showToast("Já existe um cliente com esse nome."); return; }
-      state.clientes.push({id:uid(), nome:nome, telefone:telefone, obs:obs});
-      showToast("Cliente cadastrado!");
-    }
-    saveState();
-    resetClienteForm();
-    renderAll();
-  });
-  document.getElementById("cliente-btn-cancel").addEventListener("click", resetClienteForm);
-
-  function renderClientes(){
-    var termo = document.getElementById("cliente-busca").value.trim().toLowerCase();
-    var lista = state.clientes.filter(function(c){ return !termo || c.nome.toLowerCase().indexOf(termo) > -1; })
-      .slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
-    var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhum cliente cadastrado ainda.</div>';
-    lista.forEach(function(c){
-      if(confirmDelete.type === "cliente" && confirmDelete.id === c.id){
-        html += '<div class="confirm-row"><span>Remover '+escapeHtml(c.nome)+'?</span><button type="button" class="yes" data-del-yes="cliente:'+c.id+'">Remover</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        return;
-      }
-      var saldo = computeSaldoCliente(c.id);
-      var historico = state.vendas.filter(function(v){return v.clienteId===c.id;}).sort(function(a,b){return b.data.localeCompare(a.data);});
-      html += '<div class="item-card">'
-        + '<div class="item-top"><div class="who"><div class="nome">'+escapeHtml(c.nome)+'</div><div class="sub">'+(c.telefone?escapeHtml(c.telefone):"sem telefone")+'</div></div>'
-        + (saldo > 0.004 ? '<span class="badge fiado num">Deve '+formatBRL(saldo)+'</span>' : '<span class="badge pago">Em dia</span>')
-        + '</div>';
-      if(c.obs) html += '<div class="item-detail">'+escapeHtml(c.obs)+'</div>';
-      html += '<div class="item-actions">'
-        + '<button type="button" class="btn-small" data-toggle-hist="'+c.id+'">'+(expandedClienteId===c.id?"Ocultar histórico":"Ver histórico ("+historico.length+")")+'</button>'
-        + '<button type="button" class="icon-btn" data-edit-cliente="'+c.id+'">✎</button>'
-        + '<button type="button" class="icon-btn" data-del="cliente:'+c.id+'">✕</button>'
-        + '</div>';
-      if(expandedClienteId === c.id){
-        html += '<div class="item-detail" style="margin-top:10px;">';
-        if(historico.length === 0){
-          html += '<div>Nenhuma compra registrada ainda.</div>';
-        } else {
-          historico.forEach(function(v){
-            html += '<div><span>'+formatDateBR(v.data)+' · '+v.itens.map(function(it){return it.produto;}).join(", ")+'</span><span class="num">'+formatBRL(v.total)+'</span></div>';
-          });
-        }
-        if(saldo > 0.004){
-          html += '<form data-pagamento-form="'+c.id+'" style="display:flex; gap:6px; margin-top:10px;">'
-            + '<input type="text" inputmode="decimal" placeholder="Valor recebido" data-pagamento-valor style="flex:1;">'
-            + '<button type="submit" class="btn-small">Registrar pagamento</button></form>';
-        }
-        html += '</div>';
-      }
-      html += '</div>';
-    });
-    document.getElementById("lista-clientes-view").innerHTML = html;
-    document.getElementById("lista-clientes").innerHTML = state.clientes.map(function(c){ return '<option value="'+escapeHtml(c.nome)+'">'; }).join("");
-  }
-  document.getElementById("cliente-busca").addEventListener("input", renderClientes);
-  document.getElementById("lista-clientes-view").addEventListener("click", function(e){
-    var editId = e.target.getAttribute("data-edit-cliente");
-    var toggleId = e.target.getAttribute("data-toggle-hist");
-    if(editId){
-      var c = state.clientes.find(function(x){return x.id===editId;});
-      if(!c) return;
-      editingClienteId = c.id;
-      document.getElementById("cliente-nome").value = c.nome;
-      document.getElementById("cliente-telefone").value = c.telefone;
-      document.getElementById("cliente-obs").value = c.obs;
-      document.getElementById("cliente-form-title").textContent = "Editar cliente";
-      document.getElementById("cliente-btn-submit").textContent = "Salvar alteração";
-      document.getElementById("cliente-btn-cancel").hidden = false;
-      document.getElementById("cliente-nome").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    if(toggleId){
-      expandedClienteId = (expandedClienteId === toggleId) ? null : toggleId;
-      renderClientes();
-    }
-    handleDeleteClicks(e);
-  });
-  document.getElementById("lista-clientes-view").addEventListener("submit", function(e){
-    var clienteId = e.target.getAttribute("data-pagamento-form");
-    if(!clienteId) return;
-    e.preventDefault();
-    var input = e.target.querySelector("[data-pagamento-valor]");
-    var valor = parseValor(input.value);
-    if(valor <= 0){ showToast("Digite um valor válido."); return; }
-    state.pagamentos.push({id:uid(), clienteId:clienteId, data:todayISO(), valor:valor, obs:""});
-    saveState();
-    showToast("Pagamento registrado.");
-    renderAll();
-  });
-
-  // ---------- PRODUTOS ----------
-  var elProdutoForm = document.getElementById("produto-form");
-  function resetProdutoForm(){
-    editingProdutoId = null;
-    elProdutoForm.reset();
-    document.getElementById("produto-form-title").textContent = "Novo produto";
-    document.getElementById("produto-btn-submit").textContent = "Salvar produto";
-    document.getElementById("produto-btn-cancel").hidden = true;
-  }
-  elProdutoForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var nome = document.getElementById("produto-nome").value.trim();
-    var categoria = document.getElementById("produto-categoria").value.trim();
-    var preco = parseValor(document.getElementById("produto-preco").value);
-    var receitaId = document.getElementById("produto-receita").value;
-    if(!nome){ showToast("Digite o nome do produto."); return; }
-    if(editingProdutoId){
-      state.produtos = state.produtos.map(function(p){ return p.id===editingProdutoId ? Object.assign({},p,{nome:nome,categoria:categoria,preco:preco,receitaId:receitaId}) : p; });
-      showToast("Produto atualizado.");
-    } else {
-      state.produtos.push({id:uid(), nome:nome, categoria:categoria, preco:preco, receitaId:receitaId});
-      showToast("Produto cadastrado!");
-    }
-    saveState();
-    resetProdutoForm();
-    renderAll();
-  });
-  document.getElementById("produto-btn-cancel").addEventListener("click", resetProdutoForm);
-
-  function renderProdutos(){
-    var selReceita = document.getElementById("produto-receita");
-    var currentVal = selReceita.value;
-    selReceita.innerHTML = '<option value="">Nenhuma</option>' + state.receitas.map(function(r){ return '<option value="'+r.id+'">'+escapeHtml(r.nome)+'</option>'; }).join("");
-    selReceita.value = currentVal;
-
-    var termo = document.getElementById("produto-busca").value.trim().toLowerCase();
-    var lista = state.produtos.filter(function(p){ return !termo || p.nome.toLowerCase().indexOf(termo) > -1; })
-      .slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
-    var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhum produto cadastrado ainda.</div>';
-    lista.forEach(function(p){
-      if(confirmDelete.type === "produto" && confirmDelete.id === p.id){
-        html += '<div class="confirm-row"><span>Remover '+escapeHtml(p.nome)+'?</span><button type="button" class="yes" data-del-yes="produto:'+p.id+'">Remover</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        return;
-      }
-      html += '<div class="item-card"><div class="item-top"><div class="who"><div class="nome">'+escapeHtml(p.nome)+'</div><div class="sub">'+(p.categoria?escapeHtml(p.categoria):"sem categoria")+'</div></div><div class="valor num">'+formatBRL(p.preco)+'</div></div>';
-      if(p.receitaId){
-        var receita = state.receitas.find(function(r){return r.id===p.receitaId;});
-        if(receita){
-          var custos = computeReceitaCustos(receita);
-          var margem = custos.custoTotalUltimo > 0 ? (p.preco / custos.custoTotalUltimo) : 0;
-          html += '<div class="item-detail"><div><span>Custo estimado (ficha: '+escapeHtml(receita.nome)+')</span><span class="num">'+formatBRL(custos.custoTotalUltimo)+'</span></div><div><span>Margem atual</span><span class="num">'+margem.toFixed(2)+'x</span></div></div>';
-        }
-      }
-      html += '<div class="item-actions"><button type="button" class="icon-btn" data-edit-produto="'+p.id+'">✎</button><button type="button" class="icon-btn" data-del="produto:'+p.id+'">✕</button></div></div>';
-    });
-    document.getElementById("lista-produtos-view").innerHTML = html;
-    document.getElementById("lista-produtos-catalogo") // placeholder guard
-    var nomesProdutos = Array.from(new Set(state.produtos.map(function(p){return p.nome;})));
-    var categorias = Array.from(new Set(state.produtos.map(function(p){return p.categoria;}).filter(Boolean)));
-    document.getElementById("lista-categorias").innerHTML = categorias.map(function(c){return '<option value="'+escapeHtml(c)+'">';}).join("");
-    ensureProdutoDatalist(nomesProdutos);
-  }
-  function ensureProdutoDatalist(nomes){
-    var dl = document.getElementById("lista-produtos-catalogo");
-    if(!dl){
-      dl = document.createElement("datalist");
-      dl.id = "lista-produtos-catalogo";
-      document.body.appendChild(dl);
-    }
-    dl.innerHTML = nomes.map(function(n){return '<option value="'+escapeHtml(n)+'">';}).join("");
-  }
-  document.getElementById("produto-busca").addEventListener("input", renderProdutos);
-  document.getElementById("lista-produtos-view").addEventListener("click", function(e){
-    var editId = e.target.getAttribute("data-edit-produto");
-    if(editId){
-      var p = state.produtos.find(function(x){return x.id===editId;});
-      if(!p) return;
-      editingProdutoId = p.id;
-      document.getElementById("produto-nome").value = p.nome;
-      document.getElementById("produto-categoria").value = p.categoria;
-      document.getElementById("produto-preco").value = String(p.preco).replace(".",",");
-      document.getElementById("produto-receita").value = p.receitaId || "";
-      document.getElementById("produto-form-title").textContent = "Editar produto";
-      document.getElementById("produto-btn-submit").textContent = "Salvar alteração";
-      document.getElementById("produto-btn-cancel").hidden = false;
-      document.getElementById("produto-nome").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    handleDeleteClicks(e);
-  });
-
-  // ---------- COMPRAS (insumos) ----------
-  var elCompraForm = document.getElementById("compra-form");
-  document.getElementById("compra-data").value = todayISO();
-  elCompraForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var insumo = document.getElementById("compra-insumo").value.trim();
-    var qtd = parseValor(document.getElementById("compra-qtd").value);
-    var unidade = document.getElementById("compra-unidade").value.trim().toUpperCase() || "UN";
-    var valor = parseValor(document.getElementById("compra-valor").value);
-    var data = document.getElementById("compra-data").value || todayISO();
-    if(!insumo || qtd <= 0){ showToast("Preencha o insumo e a quantidade."); return; }
-    state.compras.push({id:uid(), data:data, insumoNome:insumo, unidade:unidade, quantidade:qtd, valorPago:valor});
-    saveState();
-    elCompraForm.reset();
-    document.getElementById("compra-data").value = todayISO();
-    showToast("Compra registrada!");
-    renderAll();
-  });
-
-  function renderCompras(){
-    var lista = state.compras.slice().sort(function(a,b){ return b.data.localeCompare(a.data); });
-    var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma compra registrada ainda.</div>';
-    lista.forEach(function(c){
-      if(confirmDelete.type === "compra" && confirmDelete.id === c.id){
-        html += '<div class="confirm-row"><span>Excluir compra de '+escapeHtml(c.insumoNome)+'?</span><button type="button" class="yes" data-del-yes="compra:'+c.id+'">Excluir</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        return;
-      }
-      var custoUn = c.quantidade>0 ? c.valorPago/c.quantidade : 0;
-      html += '<div class="item-card"><div class="item-top"><div class="who"><div class="nome">'+escapeHtml(c.insumoNome)+'</div><div class="sub">'+formatDateBR(c.data)+' · '+c.quantidade+' '+escapeHtml(c.unidade)+'</div></div>'
-        + '<div class="valor num">'+formatBRL(c.valorPago)+'</div></div>'
-        + '<div class="item-detail"><div><span>Custo por '+escapeHtml(c.unidade)+'</span><span class="num">'+formatUnitCost(custoUn)+'</span></div></div>'
-        + '<div class="item-actions"><button type="button" class="icon-btn" data-del="compra:'+c.id+'">✕</button></div></div>';
-    });
-    document.getElementById("lista-compras").innerHTML = html;
-
-    var nomes = listaInsumosUnicos();
-    var tbl = '<tr><th>Insumo</th><th>Un.</th><th class="num">Último</th><th class="num">Médio</th></tr>';
-    nomes.forEach(function(n){
-      var stats = computeInsumoStats(n);
-      tbl += '<tr><td>'+escapeHtml(n)+'</td><td>'+escapeHtml(stats.unidade)+'</td><td class="num">'+formatUnitCost(stats.custoUltimo)+'</td><td class="num">'+formatUnitCost(stats.custoMedio)+'</td></tr>';
-    });
-    document.getElementById("tabela-resumo-insumos").innerHTML = tbl;
-    document.getElementById("lista-insumos").innerHTML = nomes.map(function(n){return '<option value="'+escapeHtml(n)+'">';}).join("");
-  }
-  document.getElementById("lista-compras").addEventListener("click", handleDeleteClicks);
-
-  // ---------- RECEITAS (fichas técnicas) ----------
-  var elReceitaForm = document.getElementById("receita-form");
-  function receitaItemRowHtml(item, idx){
-    return '<div class="cart-row" data-idx="'+idx+'" style="grid-template-columns:0.9fr 1fr 70px 30px;">'
-      + '<input type="text" data-field="etapa" value="'+escapeHtml(item.etapa)+'" placeholder="Etapa (opc.)">'
-      + '<input type="text" data-field="insumoNome" value="'+escapeHtml(item.insumoNome)+'" placeholder="Insumo" list="lista-insumos" autocomplete="off">'
-      + '<input type="text" data-field="quantidade" value="'+escapeHtml(item.quantidade)+'" inputmode="decimal" placeholder="Qtd">'
-      + '<button type="button" class="rm" data-rm="'+idx+'">✕</button>'
-      + '</div>';
-  }
-  function renderReceitaCart(){
-    document.getElementById("receita-itens").innerHTML = cartReceita.map(receitaItemRowHtml).join("");
-    updateReceitaPreview();
-  }
-  document.getElementById("receita-itens").addEventListener("input", function(e){
-    var row = e.target.closest(".cart-row"); if(!row) return;
-    var idx = parseInt(row.getAttribute("data-idx"),10);
-    var field = e.target.getAttribute("data-field");
-    if(!field) return;
-    if(field === "quantidade") cartReceita[idx].quantidade = parseValor(e.target.value.replace(",", "."));
-    else cartReceita[idx][field] = e.target.value;
-    updateReceitaPreview();
-  });
-  document.getElementById("receita-itens").addEventListener("click", function(e){
-    var rm = e.target.getAttribute("data-rm");
-    if(rm == null) return;
-    cartReceita.splice(parseInt(rm,10),1);
-    renderReceitaCart();
-  });
-  document.getElementById("receita-add-item").addEventListener("click", function(){
-    cartReceita.push({etapa:"", insumoNome:"", quantidade:0});
-    renderReceitaCart();
-  });
-  function updateReceitaPreview(){
-    var m1 = parseValor(document.getElementById("receita-margem1").value) || 1.5;
-    var m2 = parseValor(document.getElementById("receita-margem2").value) || 2;
-    var fake = {itens:cartReceita, margem1:m1, margem2:m2};
-    var c = computeReceitaCustos(fake);
-    document.getElementById("receita-preview").innerHTML =
-      '<div class="chip">Custo (últ. preço)<span class="v num">'+formatBRL(c.custoTotalUltimo)+'</span></div>'
-      + '<div class="chip">Custo (preço médio)<span class="v num">'+formatBRL(c.custoTotalMedio)+'</span></div>'
-      + '<div class="chip">Preço sugerido A<span class="v num">'+formatBRL(c.precoSugerido1)+'</span></div>'
-      + '<div class="chip">Preço sugerido B<span class="v num">'+formatBRL(c.precoSugerido2)+'</span></div>';
-  }
-  document.getElementById("receita-margem1").addEventListener("input", updateReceitaPreview);
-  document.getElementById("receita-margem2").addEventListener("input", updateReceitaPreview);
-
-  function resetReceitaForm(){
-    editingReceitaId = null;
-    elReceitaForm.reset();
-    document.getElementById("receita-margem1").value = "1,5";
-    document.getElementById("receita-margem2").value = "2";
-    cartReceita = [{etapa:"", insumoNome:"", quantidade:0}];
-    renderReceitaCart();
-    document.getElementById("receita-form-title").textContent = "Nova ficha técnica";
-    document.getElementById("receita-btn-submit").textContent = "Salvar ficha técnica";
-    document.getElementById("receita-btn-cancel").hidden = true;
-  }
-  elReceitaForm.addEventListener("submit", function(e){
-    e.preventDefault();
-    var nome = document.getElementById("receita-nome").value.trim();
-    var rendimento = document.getElementById("receita-rendimento").value.trim();
-    var m1 = parseValor(document.getElementById("receita-margem1").value) || 1.5;
-    var m2 = parseValor(document.getElementById("receita-margem2").value) || 2;
-    var itens = cartReceita.filter(function(it){ return it.insumoNome.trim() && it.quantidade > 0; })
-      .map(function(it){ return {etapa:it.etapa.trim(), insumoNome:it.insumoNome.trim(), quantidade:it.quantidade}; });
-    if(!nome || itens.length === 0){ showToast("Preencha o nome e ao menos um insumo."); return; }
-    if(editingReceitaId){
-      state.receitas = state.receitas.map(function(r){ return r.id===editingReceitaId ? Object.assign({},r,{nome:nome,rendimento:rendimento,margem1:m1,margem2:m2,itens:itens}) : r; });
-      showToast("Ficha técnica atualizada.");
-    } else {
-      state.receitas.push({id:uid(), nome:nome, rendimento:rendimento, margem1:m1, margem2:m2, itens:itens});
-      showToast("Ficha técnica salva!");
-    }
-    saveState();
-    resetReceitaForm();
-    renderAll();
-  });
-  document.getElementById("receita-btn-cancel").addEventListener("click", resetReceitaForm);
-
-  function renderReceitas(){
-    var lista = state.receitas.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
-    var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma ficha técnica cadastrada ainda.</div>';
-    lista.forEach(function(r){
-      if(confirmDelete.type === "receita" && confirmDelete.id === r.id){
-        html += '<div class="confirm-row"><span>Excluir ficha de '+escapeHtml(r.nome)+'?</span><button type="button" class="yes" data-del-yes="receita:'+r.id+'">Excluir</button><button type="button" class="no" data-del-no="1">Cancelar</button></div>';
-        return;
-      }
-      var c = computeReceitaCustos(r);
-      html += '<div class="item-card"><div class="item-top"><div class="who"><div class="nome">'+escapeHtml(r.nome)+'</div><div class="sub">'+(r.rendimento?escapeHtml(r.rendimento):"")+' · '+r.itens.length+' insumos</div></div>'
-        + '<div class="valor num">'+formatBRL(c.custoTotalUltimo)+'</div></div>'
-        + '<div class="receita-preco"><div class="chip">Sugerido '+r.margem1+'x<span class="v num">'+formatBRL(c.precoSugerido1)+'</span></div><div class="chip">Sugerido '+r.margem2+'x<span class="v num">'+formatBRL(c.precoSugerido2)+'</span></div></div>'
-        + '<div class="item-actions"><button type="button" class="icon-btn" data-edit-receita="'+r.id+'">✎</button><button type="button" class="icon-btn" data-del="receita:'+r.id+'">✕</button></div></div>';
-    });
-    document.getElementById("lista-receitas").innerHTML = html;
-  }
-  document.getElementById("lista-receitas").addEventListener("click", function(e){
-    var editId = e.target.getAttribute("data-edit-receita");
-    if(editId){
-      var r = state.receitas.find(function(x){return x.id===editId;});
-      if(!r) return;
-      editingReceitaId = r.id;
-      document.getElementById("receita-nome").value = r.nome;
-      document.getElementById("receita-rendimento").value = r.rendimento;
-      document.getElementById("receita-margem1").value = String(r.margem1).replace(".",",");
-      document.getElementById("receita-margem2").value = String(r.margem2).replace(".",",");
-      cartReceita = r.itens.map(function(it){ return {etapa:it.etapa, insumoNome:it.insumoNome, quantidade:it.quantidade}; });
-      renderReceitaCart();
-      document.getElementById("receita-form-title").textContent = "Editar ficha técnica";
-      document.getElementById("receita-btn-submit").textContent = "Salvar alteração";
-      document.getElementById("receita-btn-cancel").hidden = false;
-      document.getElementById("receita-nome").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    handleDeleteClicks(e);
-  });
-
-  // ---------- PAINEL ----------
-  function formatBRLShort(n){
-    n = n||0;
-    if(n >= 1000) return "R$ "+(n/1000).toFixed(1).replace(".",",")+"k";
-    return "R$ "+Math.round(n);
-  }
-  function computeTopProdutos(limit){
-    var map = {};
-    state.vendas.forEach(function(v){
-      v.itens.forEach(function(it){
-        var key = it.produto.trim();
-        if(!key) return;
-        if(!map[key]) map[key] = {nome:key, qtd:0, total:0};
-        map[key].qtd += it.quantidade;
-        map[key].total += it.quantidade*it.precoUnit;
-      });
-    });
-    return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.total-a.total;}).slice(0, limit||5);
-  }
-  function computeUltimos7Dias(){
-    var dias = [];
-    var hoje = new Date();
-    for(var i=6;i>=0;i--){
-      var d = new Date(hoje); d.setDate(d.getDate()-i);
-      var iso = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-      var total = state.vendas.filter(function(v){return v.data===iso;}).reduce(function(s,v){return s+v.total;},0);
-      var label = d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
-      dias.push({iso:iso, total:total, label:label.charAt(0).toUpperCase()+label.slice(1)});
-    }
-    return dias;
-  }
-  function renderChart7dias(dias){
-    var max = Math.max(1, Math.max.apply(null, dias.map(function(x){return x.total;})));
-    var W=700, H=190, padTop=28, padBottom=30, padSide=8;
-    var chartH = H-padTop-padBottom;
-    var slot = (W - padSide*2) / dias.length;
-    var barW = slot*0.55;
-    var svg = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%; height:auto; display:block;">';
-    dias.forEach(function(d, idx){
-      var h = d.total<=0 ? 0 : Math.max(3, (d.total/max)*chartH);
-      var x = padSide + idx*slot + (slot-barW)/2;
-      var y = padTop + (chartH - h);
-      svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" style="fill:var(--accent)"></rect>';
-      if(d.total>0){
-        svg += '<text x="'+(x+barW/2).toFixed(1)+'" y="'+(y-8).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">'+formatBRLShort(d.total)+'</text>';
-      }
-      svg += '<text x="'+(x+barW/2).toFixed(1)+'" y="'+(H-10).toFixed(1)+'" text-anchor="middle" font-size="11" style="fill:var(--ink-muted)">'+d.label+'</text>';
-    });
-    svg += '</svg>';
-    document.getElementById("painel-chart").innerHTML = svg;
-  }
-  function renderPainel(){
-    var todayS = todayISO();
-    var mesAtual = todayS.slice(0,7);
-    var vendasHoje = state.vendas.filter(function(v){return v.data===todayS;}).reduce(function(s,v){return s+v.total;},0);
-    var vendasMes = state.vendas.filter(function(v){return v.data.slice(0,7)===mesAtual;}).reduce(function(s,v){return s+v.total;},0);
-    var aReceber = state.clientes.reduce(function(s,c){ var sal=computeSaldoCliente(c.id); return s + (sal>0?sal:0); },0);
-    var encomendasAbertas = state.encomendas.filter(function(e){return e.status!=="entregue" && e.status!=="cancelado";}).length;
-    document.getElementById("p-vendas-hoje").textContent = formatBRL(vendasHoje);
-    document.getElementById("p-vendas-mes").textContent = formatBRL(vendasMes);
-    document.getElementById("p-a-receber").textContent = formatBRL(aReceber);
-    document.getElementById("p-encomendas-abertas").textContent = String(encomendasAbertas);
-
-    var dias7 = computeUltimos7Dias();
-    var total7 = dias7.reduce(function(s,d){return s+d.total;},0);
-    document.getElementById("p-vendas-7dias").textContent = formatBRL(total7);
-    document.getElementById("p-ticket-medio").textContent = formatBRL(state.vendas.length ? (state.vendas.reduce(function(s,v){return s+v.total;},0) / state.vendas.length) : 0);
-    document.getElementById("p-clientes-total").textContent = String(state.clientes.length);
-    renderChart7dias(dias7);
-
-    var topProdutos = computeTopProdutos(5);
-    document.getElementById("p-produto-top").textContent = topProdutos.length ? topProdutos[0].nome : "—";
-    var tbl = '<tr><th>Produto</th><th class="num">Qtd.</th><th class="num">Faturamento</th></tr>';
-    if(topProdutos.length === 0){
-      tbl += '<tr><td colspan="3" class="empty-note">Ainda sem vendas registradas.</td></tr>';
-    }
-    topProdutos.forEach(function(p){
-      tbl += '<tr><td>'+escapeHtml(p.nome)+'</td><td class="num">'+p.qtd+'</td><td class="num">'+formatBRL(p.total)+'</td></tr>';
-    });
-    document.getElementById("painel-top-produtos").innerHTML = tbl;
-
-    var proximas = state.encomendas.filter(function(e){return e.status!=="entregue" && e.status!=="cancelado";})
-      .slice().sort(function(a,b){return a.dataEntrega.localeCompare(b.dataEntrega);}).slice(0,5);
-    var html = "";
-    if(proximas.length === 0) html = '<div class="empty-note">Nenhuma encomenda em aberto.</div>';
-    proximas.forEach(function(e){
-      html += '<div class="mini-row"><div><div class="who">'+escapeHtml(e.clienteNome)+'</div><div class="sub">'+formatDateBR(e.dataEntrega)+'</div></div><span class="badge '+e.status+'">'+STATUS_LABELS[e.status]+'</span></div>';
-    });
-    document.getElementById("p-proximas-encomendas").innerHTML = html;
-
-    var devedores = state.clientes.map(function(c){ return {nome:c.nome, saldo:computeSaldoCliente(c.id)}; })
-      .filter(function(c){return c.saldo>0.004;}).sort(function(a,b){return b.saldo-a.saldo;}).slice(0,5);
-    var htmlDev = "";
-    if(devedores.length === 0) htmlDev = '<div class="empty-note">Ninguém devendo no momento.</div>';
-    devedores.forEach(function(c){
-      htmlDev += '<div class="mini-row"><div class="who">'+escapeHtml(c.nome)+'</div><span class="badge fiado num">'+formatBRL(c.saldo)+'</span></div>';
-    });
-    document.getElementById("p-top-devedores").innerHTML = htmlDev;
-  }
-
-  // ---------- BACKUP ----------
-  document.getElementById("btn-export").addEventListener("click", function(){
-    var texto = JSON.stringify(state);
-    var box = document.getElementById("export-box");
-    box.hidden = false;
-    box.value = texto;
-    var copiado = false;
-    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto); copiado = true; } }catch(err){}
-    if(!copiado){
-      try{ box.focus(); box.select(); document.execCommand("copy"); copiado = true; }catch(err){}
-    }
-    showToast(copiado ? "Backup copiado! Guarde em local seguro." : "Selecione o texto abaixo e copie manualmente.");
-  });
-  document.getElementById("btn-import").addEventListener("click", function(){
-    var raw = document.getElementById("import-box").value.trim();
-    if(!raw){ showToast("Cole o backup no campo antes."); return; }
-    try{
-      var parsed = JSON.parse(raw);
-      Object.keys(state).forEach(function(k){ state[k] = Array.isArray(parsed[k]) ? parsed[k] : []; });
-      saveState();
-      showToast("Backup restaurado!");
-      renderAll();
-    }catch(err){
-      showToast("Não consegui ler esse backup. Confira se copiou o texto todo.");
-    }
-  });
-
-  // ---------- RENDER ALL ----------
-  function renderAll(){
-    renderPainel();
-    renderVendas();
-    renderEncomendas();
-    renderClientes();
-    renderProdutos();
-    renderCompras();
-    renderReceitas();
-  }
-
-  // ---------- INIT ----------
-  loadState();
-  resetVendaForm();
-  resetEncomendaForm();
-  resetClienteForm();
-  resetProdutoForm();
-  resetReceitaForm();
-  renderAll();
-  initFileStorage();
-})();
-</script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
