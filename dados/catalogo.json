@@ -1,0 +1,371 @@
+{
+ "versao": "2026-12-15-planilha",
+ "receitas": [
+  {
+   "id": "pl-empada-pequena-1-torta-media",
+   "nome": "Empada Pequena",
+   "rendimento": "1 Torta Média",
+   "margem1": 1.5,
+   "margem2": 2,
+   "itens": [
+    {
+     "etapa": "Massa",
+     "insumoNome": "Farinha de Trigo",
+     "quantidade": 500
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Margarina",
+     "quantidade": 250
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Ovo",
+     "quantidade": 1
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Peito de Frango",
+     "quantidade": 500
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Molho de Tomate",
+     "quantidade": 300
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Creme de Leite",
+     "quantidade": 200
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "M.O",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "Luz",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Embalagem",
+     "insumoNome": "Embalagem empadinha",
+     "quantidade": 14
+    }
+   ]
+  },
+  {
+   "id": "pl-toalha-felpuda-1-forma-p",
+   "nome": "Toalha Felpuda",
+   "rendimento": "1 Forma P",
+   "margem1": 1.5,
+   "margem2": 2,
+   "itens": [
+    {
+     "etapa": "Massa",
+     "insumoNome": "Ovo",
+     "quantidade": 2
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Açúcar",
+     "quantidade": 90
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Óleo",
+     "quantidade": 50
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Farinha de Trigo",
+     "quantidade": 120
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Leite",
+     "quantidade": 120
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Leite Condensado",
+     "quantidade": 395
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Creme de Leite",
+     "quantidade": 200
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Coco Ralado",
+     "quantidade": 100
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Abacaxi",
+     "quantidade": 1
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "M.O",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "Luz",
+     "quantidade": 60
+    }
+   ]
+  },
+  {
+   "id": "1a0ab7e75a5d2984b",
+   "nome": "Toalha Felpuda",
+   "rendimento": "1 Forma Média",
+   "margem1": 1.5,
+   "margem2": 2,
+   "itens": [
+    {
+     "etapa": "Massa",
+     "insumoNome": "Ovo",
+     "quantidade": 4
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Açúcar",
+     "quantidade": 180
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Óleo",
+     "quantidade": 100
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Farinha de Trigo",
+     "quantidade": 240
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Leite",
+     "quantidade": 240
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Leite Condensado",
+     "quantidade": 395
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Creme de Leite",
+     "quantidade": 200
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Coco Ralado",
+     "quantidade": 100
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Abacaxi",
+     "quantidade": 1
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "M.O",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "Luz",
+     "quantidade": 60
+    }
+   ],
+   "anteriores": [
+    "05157cfdf3978d75"
+   ]
+  },
+  {
+   "id": "1a0ab7e75a547a81e",
+   "nome": "Toalha Felpuda",
+   "rendimento": "1 Forma Grande",
+   "margem1": 1.5,
+   "margem2": 2,
+   "itens": [
+    {
+     "etapa": "Massa",
+     "insumoNome": "Ovo",
+     "quantidade": 8
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Açúcar",
+     "quantidade": 360
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Óleo",
+     "quantidade": 200
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Farinha de Trigo",
+     "quantidade": 480
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Leite",
+     "quantidade": 480
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Fermento Químico",
+     "quantidade": 30
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Leite Condensado",
+     "quantidade": 790
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Creme de Leite",
+     "quantidade": 400
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Coco Ralado",
+     "quantidade": 100
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Abacaxi",
+     "quantidade": 1
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "M.O",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "Luz",
+     "quantidade": 60
+    }
+   ],
+   "anteriores": [
+    "6ebfd374db727f99"
+   ]
+  },
+  {
+   "id": "pl-bolo-toalha-felpuda-grande-1-receita-grande",
+   "nome": "Bolo Toalha Felpuda Grande",
+   "rendimento": "1 Receita Grande",
+   "margem1": 1.5,
+   "margem2": 2,
+   "itens": [
+    {
+     "etapa": "Massa",
+     "insumoNome": "Ovo",
+     "quantidade": 4
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Açúcar",
+     "quantidade": 190
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Óleo",
+     "quantidade": 120
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Leite",
+     "quantidade": 240
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Farinha de Trigo",
+     "quantidade": 240
+    },
+    {
+     "etapa": "Massa",
+     "insumoNome": "Fermento Químico",
+     "quantidade": 15
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Leite Condensado",
+     "quantidade": 1580
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Creme de Leite",
+     "quantidade": 800
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Chocolate Meio Amargo",
+     "quantidade": 75
+    },
+    {
+     "etapa": "Recheio",
+     "insumoNome": "Maracujá",
+     "quantidade": 735
+    },
+    {
+     "etapa": "Embalagem",
+     "insumoNome": "Embalagem Grande",
+     "quantidade": 1
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "M.O",
+     "quantidade": 60
+    },
+    {
+     "etapa": "Produção",
+     "insumoNome": "Luz",
+     "quantidade": 60
+    }
+   ]
+  }
+ ],
+ "compras": [
+  {
+   "id": "pl-chocolate-meio-amargo-2026-09-25",
+   "data": "2026-09-25",
+   "insumoNome": "Chocolate Meio Amargo",
+   "unidade": "G",
+   "quantidade": 1000,
+   "valorPago": 100
+  },
+  {
+   "id": "pl-embalagem-grande-2026-09-25",
+   "data": "2026-09-25",
+   "insumoNome": "Embalagem Grande",
+   "unidade": "UN",
+   "quantidade": 1,
+   "valorPago": 12.9
+  },
+  {
+   "id": "pl-maracuja-2026-09-25",
+   "data": "2026-09-25",
+   "insumoNome": "Maracujá",
+   "unidade": "G",
+   "quantidade": 1000,
+   "valorPago": 19.9
+  },
+  {
+   "id": "pl-embalagem-empadinha-2026-01-01",
+   "data": "2026-01-01",
+   "insumoNome": "Embalagem empadinha",
+   "unidade": "UN",
+   "quantidade": 100,
+   "valorPago": 41
+  }
+ ],
+ "produtos": []
+}
