@@ -126,7 +126,7 @@
     <section id="view-vendas" class="view" hidden>
       <div class="venda-layout">
         <div class="card form-card">
-          <h2 class="section-title" id="venda-form-title">Nova venda</h2>
+          <div class="form-head"><h2 class="section-title" id="venda-form-title">Nova venda</h2><button type="button" class="icon-btn" data-fechar="venda" aria-label="Fechar">✕</button></div>
           <div class="link-note" id="venda-link-note" hidden></div>
           <form id="venda-form" autocomplete="off">
             <div class="field">
@@ -156,19 +156,19 @@
             </div>
             <div class="actions-form">
               <button type="submit" class="btn-primary" id="venda-btn-submit">Registrar venda</button>
-              <button type="button" class="btn-ghost" id="venda-btn-cancel" hidden>Cancelar</button>
+              <button type="button" class="btn-ghost" id="venda-btn-cancel">Cancelar</button>
             </div>
           </form>
         </div>
 
-        <div>
+        <div class="so-lista">
           <div class="stats" id="vendas-mini-stats">
             <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="v-stat-hoje">R$ 0,00</div></div>
             <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="v-stat-mes">R$ 0,00</div></div>
             <div class="stat"><div class="label">Qtd. de vendas</div><div class="value num" id="v-stat-qtd">0</div></div>
             <div class="stat warn"><div class="label">Em aberto (fiado)</div><div class="value num" id="v-stat-fiado">R$ 0,00</div></div>
           </div>
-          <div class="search"><input type="search" id="venda-busca" placeholder="Buscar por cliente ou produto..." enterkeyhint="search"></div>
+          <div class="list-bar"><div class="search"><input type="search" id="venda-busca" placeholder="Buscar cliente ou produto..." enterkeyhint="search" aria-label="Buscar cliente ou produto"></div><button type="button" class="btn-novo" data-novo="venda" aria-label="Nova venda"><span aria-hidden="true">＋</span> Venda</button></div>
           <div id="lista-vendas" class="mobile-only"></div>
           <div class="table-wrap desktop-only card"><div id="lista-vendas-table"></div></div>
           <div class="more-wrap" id="vendas-more" hidden><button type="button" class="btn-ghost" id="btn-vendas-more">Mostrar mais vendas</button></div>
@@ -178,7 +178,7 @@
 
     <section id="view-encomendas" class="view" hidden>
       <div class="card form-card">
-        <h2 class="section-title" id="encomenda-form-title">Nova encomenda</h2>
+        <div class="form-head"><h2 class="section-title" id="encomenda-form-title">Nova encomenda</h2><button type="button" class="icon-btn" data-fechar="encomenda" aria-label="Fechar">✕</button></div>
         <form id="encomenda-form" autocomplete="off">
           <div class="field">
             <label for="encomenda-cliente">Cliente</label>
@@ -206,33 +206,38 @@
           </div>
           <div class="actions-form">
             <button type="submit" class="btn-primary" id="encomenda-btn-submit">Registrar encomenda</button>
-            <button type="button" class="btn-ghost" id="encomenda-btn-cancel" hidden>Cancelar</button>
+            <button type="button" class="btn-ghost" id="encomenda-btn-cancel">Cancelar</button>
           </div>
         </form>
       </div>
-      <div id="lista-encomendas"></div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="encomenda-busca" placeholder="Buscar cliente ou produto..." enterkeyhint="search" aria-label="Buscar cliente ou produto"></div><button type="button" class="btn-novo" data-novo="encomenda" aria-label="Nova encomenda"><span aria-hidden="true">＋</span> Encomenda</button></div>
+        <div id="lista-encomendas"></div>
+      </div>
     </section>
 
     <section id="view-clientes" class="view" hidden>
       <div class="card form-card">
-        <h2 class="section-title" id="cliente-form-title">Novo cliente</h2>
+        <div class="form-head"><h2 class="section-title" id="cliente-form-title">Novo cliente</h2><button type="button" class="icon-btn" data-fechar="cliente" aria-label="Fechar">✕</button></div>
         <form id="cliente-form" autocomplete="off">
           <div class="field"><label for="cliente-nome">Nome</label><input type="text" id="cliente-nome" autocapitalize="words" required></div>
           <div class="field"><label for="cliente-telefone">Telefone / WhatsApp (opcional)</label><input type="tel" id="cliente-telefone" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="field"><label for="cliente-obs">Observações</label><input type="text" id="cliente-obs" placeholder="Ex: sempre pede sem lactose" autocapitalize="sentences"></div>
           <div class="actions-form">
             <button type="submit" class="btn-primary" id="cliente-btn-submit">Salvar cliente</button>
-            <button type="button" class="btn-ghost" id="cliente-btn-cancel" hidden>Cancelar</button>
+            <button type="button" class="btn-ghost" id="cliente-btn-cancel">Cancelar</button>
           </div>
         </form>
       </div>
-      <div class="search"><input type="search" id="cliente-busca" placeholder="Buscar cliente..." enterkeyhint="search"></div>
-      <div id="lista-clientes-view"></div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="cliente-busca" placeholder="Buscar cliente..." enterkeyhint="search" aria-label="Buscar cliente"></div><button type="button" class="btn-novo" data-novo="cliente" aria-label="Novo cliente"><span aria-hidden="true">＋</span> Cliente</button></div>
+        <div id="lista-clientes-view"></div>
+      </div>
     </section>
 
     <section id="view-produtos" class="view" hidden>
       <div class="card form-card">
-        <h2 class="section-title" id="produto-form-title">Novo produto</h2>
+        <div class="form-head"><h2 class="section-title" id="produto-form-title">Novo produto</h2><button type="button" class="icon-btn" data-fechar="produto" aria-label="Fechar">✕</button></div>
         <form id="produto-form" autocomplete="off">
           <div class="field"><label for="produto-nome">Nome</label><input type="text" id="produto-nome" autocapitalize="sentences" required></div>
           <div class="row2">
@@ -245,12 +250,14 @@
           </div>
           <div class="actions-form">
             <button type="submit" class="btn-primary" id="produto-btn-submit">Salvar produto</button>
-            <button type="button" class="btn-ghost" id="produto-btn-cancel" hidden>Cancelar</button>
+            <button type="button" class="btn-ghost" id="produto-btn-cancel">Cancelar</button>
           </div>
         </form>
       </div>
-      <div class="search"><input type="search" id="produto-busca" placeholder="Buscar produto..." enterkeyhint="search"></div>
-      <div id="lista-produtos-view"></div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="produto-busca" placeholder="Buscar produto..." enterkeyhint="search" aria-label="Buscar produto"></div><button type="button" class="btn-novo" data-novo="produto" aria-label="Novo produto"><span aria-hidden="true">＋</span> Produto</button></div>
+        <div id="lista-produtos-view"></div>
+      </div>
     </section>
 
     <section id="view-custos" class="view" hidden>
@@ -261,7 +268,7 @@
 
       <div id="sub-compras" class="subview">
         <div class="card form-card">
-          <h2 class="section-title">Registrar compra de insumo</h2>
+          <div class="form-head"><h2 class="section-title">Nova compra de insumo</h2><button type="button" class="icon-btn" data-fechar="compra" aria-label="Fechar">✕</button></div>
           <form id="compra-form" autocomplete="off">
             <div class="field"><label for="compra-insumo">Insumo</label><input type="text" id="compra-insumo" list="lista-insumos" placeholder="Ex: Farinha de Trigo" autocapitalize="sentences" required></div>
             <div class="row3">
@@ -270,22 +277,28 @@
               <div class="field"><label for="compra-valor">Valor pago</label><div class="valor-wrap"><span>R$</span><input type="text" id="compra-valor" inputmode="decimal" placeholder="0,00"></div></div>
             </div>
             <div class="field"><label for="compra-data">Data</label><input type="date" id="compra-data" required></div>
-            <div class="actions-form"><button type="submit" class="btn-primary">Adicionar compra</button></div>
+            <div class="actions-form">
+              <button type="submit" class="btn-primary">Adicionar compra</button>
+              <button type="button" class="btn-ghost" id="compra-btn-cancel">Cancelar</button>
+            </div>
           </form>
         </div>
-        <div class="card mt">
-          <h2 class="section-title">Custo por insumo</h2>
-          <div class="table-wrap"><table class="resumo" id="tabela-resumo-insumos"></table></div>
-        </div>
-        <div class="card mt">
-          <h2 class="section-title">Histórico de compras</h2>
-          <div id="lista-compras"></div>
+        <div class="so-lista">
+          <div class="list-bar"><div class="search"><input type="search" id="compra-busca" placeholder="Buscar insumo..." enterkeyhint="search" aria-label="Buscar insumo"></div><button type="button" class="btn-novo" data-novo="compra" aria-label="Nova compra de insumo"><span aria-hidden="true">＋</span> Compra</button></div>
+          <div class="card">
+            <h2 class="section-title">Custo por insumo</h2>
+            <div class="table-wrap"><table class="resumo" id="tabela-resumo-insumos"></table></div>
+          </div>
+          <div class="card mt">
+            <h2 class="section-title">Histórico de compras</h2>
+            <div id="lista-compras"></div>
+          </div>
         </div>
       </div>
 
       <div id="sub-receitas" class="subview" hidden>
         <div class="card form-card">
-          <h2 class="section-title" id="receita-form-title">Nova ficha técnica</h2>
+          <div class="form-head"><h2 class="section-title" id="receita-form-title">Nova ficha técnica</h2><button type="button" class="icon-btn" data-fechar="receita" aria-label="Fechar">✕</button></div>
           <form id="receita-form" autocomplete="off">
             <div class="field"><label for="receita-nome">Nome da receita/produto</label><input type="text" id="receita-nome" autocapitalize="sentences" required></div>
             <div class="row3 receita-meta">
@@ -301,11 +314,14 @@
             <div class="receita-preco" id="receita-preview"></div>
             <div class="actions-form">
               <button type="submit" class="btn-primary" id="receita-btn-submit">Salvar ficha técnica</button>
-              <button type="button" class="btn-ghost" id="receita-btn-cancel" hidden>Cancelar</button>
+              <button type="button" class="btn-ghost" id="receita-btn-cancel">Cancelar</button>
             </div>
           </form>
         </div>
-        <div id="lista-receitas"></div>
+        <div class="so-lista">
+          <div class="list-bar"><div class="search"><input type="search" id="receita-busca" placeholder="Buscar ficha técnica..." enterkeyhint="search" aria-label="Buscar ficha técnica"></div><button type="button" class="btn-novo" data-novo="receita" aria-label="Nova ficha técnica"><span aria-hidden="true">＋</span> Ficha</button></div>
+          <div id="lista-receitas"></div>
+        </div>
       </div>
     </section>
 
