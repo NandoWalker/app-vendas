@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Caderninho Completo</title>
   <meta name="description" content="Controle de vendas, encomendas, clientes, fiado e custos da confeitaria.">
-  <meta name="theme-color" content="#FDF6F0">
+  <meta name="theme-color" content="#C2185B" id="meta-theme">
   <meta name="color-scheme" content="light">
   <meta name="format-detection" content="telephone=no">
 
@@ -28,6 +28,36 @@
 <body>
 <noscript><p style="padding:16px;">Este app precisa do JavaScript ativado no navegador.</p></noscript>
 
+<!-- Tela de abertura (some sozinha; toque para pular) -->
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="splash-logo" viewBox="0 0 512 512" width="180" height="180">
+      <g class="sp-cup">
+        <path d="M168 288 H344 L318 418 Q316 428 306 428 H206 Q196 428 194 418 Z" fill="#FDF6F0"/>
+        <path d="M206 300 L218 426 M240 300 L244 428 M272 300 L268 428 M306 300 L294 426" stroke="#E7B6CA" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g class="sp-frost">
+        <path d="M150 290 Q150 250 190 246 Q192 196 244 188 Q256 146 300 166 Q346 178 330 226 Q366 236 362 270 Q360 294 334 296 H176 Q150 296 150 290 Z" fill="#FBE1EA"/>
+        <path d="M196 262 Q232 250 262 258 M240 216 Q270 206 300 214" stroke="#F3C4D6" stroke-width="10" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="sp-dots">
+        <circle cx="210" cy="276" r="6" fill="#C2185B"/>
+        <circle cx="300" cy="248" r="6" fill="#3F7D53"/>
+        <circle cx="262" cy="230" r="6" fill="#E3A21A"/>
+        <circle cx="322" cy="276" r="6" fill="#3B6EA5"/>
+      </g>
+      <g class="sp-cherry">
+        <path d="M286 150 Q292 118 318 104" stroke="#3B2A22" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <circle cx="280" cy="158" r="26" fill="#8E0E3F"/>
+        <circle cx="272" cy="150" r="7" fill="#FFFFFF" opacity="0.55"/>
+      </g>
+    </svg>
+    <div class="splash-title">Caderninho</div>
+    <div class="splash-hello" id="splash-hello"></div>
+    <div class="splash-sub" id="splash-sub">Vendas · Encomendas · Custos</div>
+  </div>
+</div>
+
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true">🍰</span><h1>Caderninho Completo</h1></div>
@@ -47,6 +77,11 @@
         </div>
         <button type="button" class="btn-primary" id="btn-install" hidden>Instalar</button>
         <button type="button" class="icon-btn" id="btn-install-close" aria-label="Fechar aviso de instalação">✕</button>
+      </div>
+
+      <div class="backup-alert" id="backup-alert" hidden>
+        <span class="backup-alert-text"><span aria-hidden="true">⚠️</span> <span id="backup-alert-text"></span></span>
+        <button type="button" class="btn-small" id="btn-backup-alert">Fazer backup</button>
       </div>
 
       <div class="stats">
@@ -82,45 +117,9 @@
             <div class="mini-list" id="p-top-devedores"></div>
           </div>
 
-          <div class="card mt" id="storage-card">
-            <h2 class="section-title">Armazenamento dos dados</h2>
-            <div class="empty-note note-left" id="storage-status"></div>
-            <div class="empty-note note-left" id="storage-persist"></div>
-            <div class="actions-form" id="storage-actions"></div>
-          </div>
         </div>
       </div>
 
-      <details class="help" id="backup-box">
-        <summary>Backup, restauração e instalação</summary>
-        <div class="content">
-          <p class="backup-status" id="backup-status"></p>
-          <p>Os dados ficam guardados <strong>só neste aparelho</strong>. Se trocar de celular, desinstalar o app ou limpar os dados do navegador, eles se perdem — por isso faça backup com frequência.</p>
-          <div class="actions-form stack-mobile">
-            <button type="button" class="btn-primary" id="btn-backup-file">Salvar backup em arquivo</button>
-            <button type="button" class="btn-ghost" id="btn-export">Copiar backup (texto)</button>
-          </div>
-          <p class="hint">No celular, “Salvar backup em arquivo” abre o compartilhamento: dá pra mandar pro WhatsApp, e-mail ou Google Drive.</p>
-          <textarea id="export-box" hidden readonly aria-label="Texto do backup"></textarea>
-
-          <h3 class="help-sub">Restaurar um backup</h3>
-          <p>Atenção: restaurar <strong>substitui</strong> todos os dados atuais pelos do backup.</p>
-          <div class="actions-form">
-            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo de backup…</label>
-            <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
-          </div>
-          <p class="hint">Ou cole o texto de um backup copiado (inclusive da versão antiga do Caderninho):</p>
-          <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..." aria-label="Colar backup"></textarea>
-          <div class="actions-form">
-            <button type="button" class="btn-ghost" id="btn-import">Restaurar backup colado</button>
-          </div>
-
-          <h3 class="help-sub">Instalar como aplicativo</h3>
-          <p><strong>Android (Chrome):</strong> toque nos três pontinhos (⋮) → “Instalar app” ou “Adicionar à tela inicial”.</p>
-          <p><strong>iPhone (Safari):</strong> toque em Compartilhar (□↑) → “Adicionar à Tela de Início”.</p>
-          <p>Depois de instalado, o app abre em tela cheia e funciona sem internet.</p>
-        </div>
-      </details>
     </section>
 
     <section id="view-vendas" class="view" hidden>
@@ -308,6 +307,59 @@
         <div id="lista-receitas"></div>
       </div>
     </section>
+
+    <section id="view-config" class="view" hidden>
+      <h2 class="view-title">Configurações</h2>
+      <div class="config-grid">
+        <div class="card" id="backup-card">
+          <h2 class="section-title">💾 Backup</h2>
+          <p class="backup-status" id="backup-status"></p>
+          <p class="config-text">Os dados ficam guardados <strong>só neste aparelho</strong>. Se trocar de celular, desinstalar o app ou limpar os dados do navegador, eles se perdem — por isso faça backup com frequência.</p>
+          <div class="actions-form stack-mobile">
+            <button type="button" class="btn-primary" id="btn-backup-file">Salvar backup em arquivo</button>
+            <button type="button" class="btn-ghost" id="btn-export">Copiar backup (texto)</button>
+          </div>
+          <p class="hint">No celular, “Salvar backup em arquivo” abre o compartilhamento: dá pra mandar pro WhatsApp, e-mail ou Google Drive.</p>
+          <textarea id="export-box" hidden readonly aria-label="Texto do backup"></textarea>
+        </div>
+
+        <div class="card" id="restore-card">
+          <h2 class="section-title">♻️ Restaurar backup</h2>
+          <p class="config-text">Atenção: restaurar <strong>substitui</strong> todos os dados atuais pelos do backup.</p>
+          <div class="actions-form">
+            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo de backup…</label>
+            <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
+          </div>
+          <p class="hint">Ou cole o texto de um backup copiado (inclusive da versão antiga do Caderninho):</p>
+          <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..." aria-label="Colar backup"></textarea>
+          <div class="actions-form">
+            <button type="button" class="btn-ghost" id="btn-import">Restaurar backup colado</button>
+          </div>
+        </div>
+
+        <div class="card" id="storage-card">
+          <h2 class="section-title">🗄️ Armazenamento dos dados</h2>
+          <div class="empty-note note-left" id="storage-status"></div>
+          <div class="empty-note note-left" id="storage-persist"></div>
+          <div class="actions-form" id="storage-actions"></div>
+        </div>
+
+        <div class="card" id="install-config">
+          <h2 class="section-title">📲 Instalar como aplicativo</h2>
+          <p class="config-text" id="install-config-status"></p>
+          <div class="actions-form"><button type="button" class="btn-primary" id="btn-install-config" hidden>Instalar agora</button></div>
+          <p class="config-text"><strong>Android (Chrome):</strong> menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.</p>
+          <p class="config-text"><strong>iPhone (Safari):</strong> Compartilhar (□↑) → “Adicionar à Tela de Início”.</p>
+        </div>
+
+        <div class="card" id="about-card">
+          <h2 class="section-title">ℹ️ Sobre o app</h2>
+          <p class="config-text">Caderninho Completo · versão <strong id="app-version">—</strong></p>
+          <p class="config-text">As atualizações chegam sozinhas: quando houver uma versão nova, aparece o aviso “Atualizar” no topo.</p>
+          <div class="actions-form"><button type="button" class="btn-ghost" id="btn-check-update">Procurar atualização</button></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottomnav" aria-label="Seções do app">
@@ -318,6 +370,7 @@
     <button type="button" data-tab="clientes"><span class="ic" aria-hidden="true">👥</span>Clientes</button>
     <button type="button" data-tab="produtos"><span class="ic" aria-hidden="true">🎂</span>Produtos</button>
     <button type="button" data-tab="custos"><span class="ic" aria-hidden="true">🧾</span>Custos</button>
+    <button type="button" data-tab="config" class="nav-config" aria-label="Configurações"><span class="ic" aria-hidden="true">⚙️</span><span class="lbl-short">Ajustes</span><span class="lbl-long">Configurações</span></button>
   </nav>
 
   <datalist id="lista-clientes"></datalist>

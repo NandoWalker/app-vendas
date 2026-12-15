@@ -305,28 +305,26 @@
   function renderStorageCard(){
     var statusEl = $("storage-status");
     var actionsEl = $("storage-actions");
-    renderBackupStatus();
     if(!hasFS){
       statusEl.textContent = "Os dados ficam salvos neste aparelho. No computador (Chrome ou Edge) também dá pra conectar um arquivo numa pasta do OneDrive para sincronizar.";
-      actionsEl.innerHTML = '<button type="button" class="btn-primary" id="btn-backup-now">Fazer backup agora</button>';
+      actionsEl.innerHTML = "";
       return;
     }
     if(fileStorageActive && fileHandle){
       statusEl.innerHTML = 'Conectado — os dados salvam automaticamente em <strong>'+escapeHtml(fileHandle.name)+'</strong>. Se esse arquivo estiver numa pasta do OneDrive, ele sincroniza sozinho.';
-      actionsEl.innerHTML = '<button type="button" class="btn-ghost" id="btn-storage-disconnect">Desconectar</button><button type="button" class="btn-ghost" id="btn-backup-now">Backup</button>';
+      actionsEl.innerHTML = '<button type="button" class="btn-ghost" id="btn-storage-disconnect">Desconectar</button>';
     } else if(fileHandle && !fileStorageActive){
       statusEl.innerHTML = 'Havia um arquivo conectado (<strong>'+escapeHtml(fileHandle.name)+'</strong>), mas preciso que você autorize de novo.';
       actionsEl.innerHTML = '<button type="button" class="btn-primary" id="btn-storage-reconnect">Reconectar</button>';
     } else {
       statusEl.textContent = "Os dados estão salvos só neste navegador. Você pode conectar um arquivo dentro da sua pasta do OneDrive pra manter tudo sincronizado e com backup automático.";
-      actionsEl.innerHTML = '<button type="button" class="btn-primary full" id="btn-backup-now">Fazer backup agora</button><button type="button" class="btn-ghost" id="btn-storage-new">Criar arquivo novo</button><button type="button" class="btn-ghost" id="btn-storage-open">Usar arquivo existente</button>';
+      actionsEl.innerHTML = '<button type="button" class="btn-ghost" id="btn-storage-new">Criar arquivo novo</button><button type="button" class="btn-ghost" id="btn-storage-open">Usar arquivo existente</button>';
     }
   }
   $("storage-actions").addEventListener("click", async function(e){
     var btn = e.target.closest("button"); if(!btn) return;
     try{
-      if(btn.id === "btn-backup-now"){ saveBackupFile(); }
-      else if(btn.id === "btn-storage-disconnect"){
+      if(btn.id === "btn-storage-disconnect"){
         fileHandle = null; fileStorageActive = false;
         await idbSet("fileHandle", null);
         renderStorageCard();
@@ -484,7 +482,7 @@
   // =====================================================================
   //  NAVEGAÇÃO ENTRE ABAS (com suporte ao botão "voltar" do celular)
   // =====================================================================
-  var TABS = ["painel","vendas","encomendas","clientes","produtos","custos"];
+  var TABS = ["painel","vendas","encomendas","clientes","produtos","custos","config"];
   var currentTab = "painel";
   function tabFromHash(){ var h = location.hash.replace("#",""); return TABS.indexOf(h) > -1 ? h : "painel"; }
   function showTab(tab){
@@ -1498,7 +1496,6 @@
       htmlDev += '<div class="mini-row"><div class="who">'+escapeHtml(c.nome || "(cliente removido)")+'</div><span class="badge fiado num">'+formatBRL(c.saldo)+'</span></div>';
     });
     $("p-top-devedores").innerHTML = htmlDev;
-    renderBackupStatus();
   }
   var resizeTimer = null;
   window.addEventListener("resize", function(){
@@ -1524,28 +1521,24 @@
     if(isNaN(t)) return null;
     return Math.floor((Date.now() - t) / 86400000);
   }
+  function temDadosDoUsuario(){
+    return state.vendas.length + state.clientes.length + state.encomendas.length + state.pagamentos.length > 0;
+  }
   function renderBackupStatus(){
     var dias = diasDesdeBackup();
-    var temDados = contarRegistros(state) > 0;
     var txt, velho;
-    if(dias === null){ txt = "Nenhum backup feito neste aparelho ainda."; velho = temDados; }
+    if(dias === null){ txt = "Nenhum backup feito neste aparelho ainda."; velho = temDadosDoUsuario(); }
     else if(dias === 0){ txt = "Último backup: hoje."; velho = false; }
     else if(dias === 1){ txt = "Último backup: ontem."; velho = false; }
     else { txt = "Último backup: há " + dias + " dias."; velho = dias > 7; }
     var el = $("backup-status");
     el.textContent = txt + (velho ? " Faça um backup!" : "");
     el.classList.toggle("old", velho);
-    var st = $("storage-status");
-    var line = $("storage-backup-line");
-    if(!line){
-      line = document.createElement("div");
-      line.id = "storage-backup-line";
-      line.className = "backup-status";
-      line.style.cssText = "font-size:0.85rem; margin-bottom:10px;";
-      st.parentNode.insertBefore(line, $("storage-actions"));
-    }
-    line.textContent = txt;
-    line.classList.toggle("old", velho);
+    // Alerta no Painel só quando há dados lançados e o backup está atrasado
+    var alerta = $("backup-alert");
+    var mostrar = velho && temDadosDoUsuario();
+    alerta.hidden = !mostrar;
+    if(mostrar) $("backup-alert-text").textContent = dias === null ? "Você ainda não fez nenhum backup." : "Seu último backup foi há " + dias + " dias.";
   }
   function nomeArquivoBackup(){ return "caderninho-backup-" + todayISO() + ".json"; }
   function saveBackupFile(){
@@ -1583,6 +1576,7 @@
     }
   }
   $("btn-backup-file").addEventListener("click", saveBackupFile);
+  $("btn-backup-alert").addEventListener("click", saveBackupFile);
   $("btn-export").addEventListener("click", function(){
     var texto = backupJson();
     var box = $("export-box");
@@ -1643,7 +1637,15 @@
   var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function installDismissed(){ try{ return localStorage.getItem(INSTALL_DISMISS_KEY) === "1"; }catch(e){ return false; } }
+  function renderInstallConfig(){
+    var st = $("install-config-status"), btn = $("btn-install-config");
+    btn.hidden = !deferredInstall || isStandalone;
+    if(isStandalone) st.textContent = "✓ O Caderninho já está instalado neste aparelho.";
+    else if(deferredInstall) st.textContent = "Toque em “Instalar agora” para colocar o ícone na tela inicial. Funciona sem internet.";
+    else st.textContent = "Para instalar, abra este endereço no Chrome (Android) ou no Safari (iPhone) e siga os passos abaixo.";
+  }
   function renderInstallCard(){
+    renderInstallConfig();
     var card = $("install-card"), btn = $("btn-install"), hint = $("install-hint");
     if(isStandalone || installDismissed() || location.protocol === "file:"){ card.hidden = true; return; }
     if(deferredInstall){
@@ -1664,18 +1666,22 @@
   window.addEventListener("appinstalled", function(){
     deferredInstall = null;
     $("install-card").hidden = true;
+    renderInstallConfig();
     showToast("App instalado! Procure o ícone do Caderninho na tela inicial.", 4000);
   });
-  $("btn-install").addEventListener("click", function(){
+  function pedirInstalacao(){
     if(!deferredInstall) return;
     deferredInstall.prompt();
     deferredInstall.userChoice.then(function(){ deferredInstall = null; renderInstallCard(); }).catch(function(){});
-  });
+  }
+  $("btn-install").addEventListener("click", pedirInstalacao);
+  $("btn-install-config").addEventListener("click", pedirInstalacao);
   $("btn-install-close").addEventListener("click", function(){
     try{ localStorage.setItem(INSTALL_DISMISS_KEY, "1"); }catch(e){}
     $("install-card").hidden = true;
   });
 
+  var swReg = null;
   function initServiceWorker(){
     if(!("serviceWorker" in navigator) || location.protocol === "file:") return;
     var updateRequested = false;
@@ -1689,7 +1695,9 @@
     navigator.serviceWorker.addEventListener("controllerchange", function(){
       if(updateRequested) location.reload();
     });
+    navigator.serviceWorker.ready.then(function(){ if(currentTab === "config") renderVersao(); }).catch(function(){});
     navigator.serviceWorker.register("sw.js").then(function(reg){
+      swReg = reg;
       if(reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
       reg.addEventListener("updatefound", function(){
         var nw = reg.installing;
@@ -1705,6 +1713,70 @@
     }).catch(function(){});
   }
 
+  function renderVersao(){
+    var el = $("app-version");
+    if(!window.caches || !caches.keys){ el.textContent = "—"; return; }
+    caches.keys().then(function(keys){
+      var k = keys.filter(function(x){ return x.indexOf("caderninho-") === 0; })[0];
+      if(!k){ el.textContent = "—"; return; }
+      var v = k.replace("caderninho-","");
+      el.textContent = v.indexOf("__") === 0 ? "de teste" : v.slice(0,7);
+    }).catch(function(){ el.textContent = "—"; });
+  }
+  $("btn-check-update").addEventListener("click", function(){
+    var btn = this;
+    if(!swReg){ showToast("Atualização automática indisponível neste navegador."); return; }
+    if(!navigator.onLine){ showToast("Sem internet agora. Tente quando estiver conectado."); return; }
+    btn.disabled = true; btn.textContent = "Procurando…";
+    swReg.update().then(function(){
+      // dá um tempinho para a versão nova (se houver) terminar de baixar
+      setTimeout(function(){
+        btn.disabled = false; btn.textContent = "Procurar atualização";
+        if(swReg.waiting || swReg.installing) showToast("Versão nova encontrada! Toque em “Atualizar” no topo.", 3500);
+        else showToast("Você já está na versão mais recente.");
+      }, 1500);
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "Procurar atualização";
+      showToast("Não consegui verificar agora. Tente de novo mais tarde.");
+    });
+  });
+
+  function renderConfig(){
+    renderBackupStatus();
+    renderInstallConfig();
+    if(currentTab === "config") renderVersao();
+  }
+
+  // =====================================================================
+  //  TELA DE ABERTURA
+  // =====================================================================
+  function initSplash(){
+    var sp = $("splash");
+    var meta = $("meta-theme");
+    function corNormal(){ if(meta) meta.setAttribute("content", "#FDF6F0"); }
+    if(!sp || getComputedStyle(sp).display === "none"){ if(sp) sp.remove(); corNormal(); return; }
+    var h = new Date().getHours();
+    $("splash-hello").textContent = (h >= 5 && h < 12) ? "Bom dia! ☀️" : (h >= 12 && h < 18) ? "Boa tarde! 🌤️" : "Boa noite! 🌙";
+    var hoje = todayISO();
+    var entregasHoje = state.encomendas.filter(function(e){ return encomendaAberta(e) && e.dataEntrega === hoje; }).length;
+    var atrasadas = state.encomendas.filter(function(e){ return encomendaAberta(e) && e.dataEntrega < hoje; }).length;
+    var partes = [];
+    if(entregasHoje) partes.push(entregasHoje === 1 ? "📦 1 encomenda para hoje" : "📦 " + entregasHoje + " encomendas para hoje");
+    if(atrasadas) partes.push(atrasadas === 1 ? "1 atrasada" : atrasadas + " atrasadas");
+    if(partes.length) $("splash-sub").textContent = partes.join(" · ");
+    var reduzido = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var fechado = false;
+    function fechar(){
+      if(fechado) return;
+      fechado = true;
+      sp.classList.add("out");
+      corNormal();
+      setTimeout(function(){ sp.remove(); }, 480);
+    }
+    sp.addEventListener("click", fechar);
+    setTimeout(fechar, reduzido ? 600 : 1700);
+  }
+
   // =====================================================================
   //  RENDERIZAÇÃO GERAL / INICIALIZAÇÃO
   // =====================================================================
@@ -1716,6 +1788,7 @@
     renderProdutos();
     renderCompras();
     renderReceitas();
+    renderConfig();
   }
   function resetAllForms(){
     resetVendaForm();
@@ -1728,6 +1801,7 @@
   }
 
   loadState();
+  initSplash();
   resetAllForms();
   showTab(tabFromHash());
   initFileStorage();
