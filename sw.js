@@ -14,6 +14,8 @@ var ASSETS = [
   "css/app.css",
   "js/app.js",
   "js/seed.js",
+  "js/catalogo.js",
+  "dados/catalogo.json",
   "manifest.webmanifest",
   "fonts/fraunces-latin.woff2",
   "fonts/karla-latin.woff2",
@@ -58,6 +60,8 @@ self.addEventListener("fetch", function(event){
   if(req.method !== "GET") return;
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
+  // "?rede": o gerador de atualização precisa do catálogo publicado agora, direto da internet
+  if(url.searchParams.has("rede")) return;
 
   var scopePath = new URL(self.registration.scope).pathname;
   var ehPaginaDoApp = req.mode === "navigate" && (url.pathname === scopePath || url.pathname === scopePath + "index.html");

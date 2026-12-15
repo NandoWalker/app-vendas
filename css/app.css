@@ -277,6 +277,24 @@ table.tabela-vendas tbody tr:hover{background:var(--surface-2);}
 #backup-card .backup-status{margin-top:0;}
 .hint{color:var(--ink-muted); font-size:0.8rem; margin:8px 0;}
 
+/* Importação com pré-visualização e gerador de atualização */
+.import-preview{margin-top:14px; padding-top:14px; border-top:1px dashed var(--rule);}
+.import-sub{font-size:0.88rem; font-weight:700; margin:0 0 6px;}
+.check-list{display:flex; flex-direction:column; gap:2px; margin:0 0 8px;}
+.check{display:flex; align-items:center; gap:10px; min-height:44px; padding:4px 2px; font-size:0.92rem; cursor:pointer;}
+.check input{width:20px; height:20px; flex-shrink:0; accent-color:var(--accent); margin:0;}
+.check small{color:var(--ink-muted); font-size:0.8rem;}
+.check.is-zero{color:var(--ink-muted);}
+.check .qtd{font-weight:700; color:var(--accent);}
+.check.is-zero .qtd{color:var(--ink-muted); font-weight:400;}
+.btn-link-danger{display:block; width:100%; margin-top:12px; background:none; border:none; color:var(--danger); font-weight:600; font-size:0.85rem; text-decoration:underline; padding:10px 4px; min-height:44px;}
+.pub-resultado{margin-top:12px; background:var(--surface-2); border-radius:10px; padding:12px; font-size:0.88rem;}
+.pub-resultado ol{margin:6px 0 0; padding-left:20px;}
+.pub-resultado li{margin:4px 0;}
+.pub-resultado a{color:var(--accent); font-weight:700;}
+/* O gerador é para o computador: some no celular/tablet */
+@media (pointer: coarse){ .so-pc{display:none;} }
+
 /* ---------- Tela de abertura ---------- */
 .splash{
   position:fixed; inset:0; z-index:100;

@@ -163,6 +163,14 @@
     out.compras = arr("compras").map(function(c){
       return Object.assign({}, c, {id:fixId({}, c.id), data:isoOr(c.data, todayISO()), insumoNome:str(c.insumoNome), unidade:str(c.unidade), quantidade:num(c.quantidade), valorPago:num(c.valorPago)});
     });
+    // Qual versão do catálogo (fichas/compras publicadas) estes dados já receberam
+    var cat = src._catalogo;
+    if(cat && typeof cat === "object" && !Array.isArray(cat)){
+      out._catalogo = {
+        versao: str(cat.versao).slice(0, 64),
+        vistos: (Array.isArray(cat.vistos) ? cat.vistos : []).filter(function(id){ return typeof id === "string" && SAFE_ID.test(id); })
+      };
+    }
     return out;
   }
   function contarRegistros(s){
@@ -336,6 +344,7 @@
           await loadFromFileHandle();
           renderAll(); renderStorageCard();
           showToast("Reconectado!");
+          aplicarCatalogo();
         } else { showToast("Permissão não concedida."); }
       } else if(btn.id === "btn-storage-new"){
         var handle = await window.showSaveFilePicker({suggestedName:"caderninho-dados.json", types:[{description:"JSON", accept:{"application/json":[".json"]}}]});
@@ -355,6 +364,7 @@
         resetAllForms();
         renderAll(); renderStorageCard();
         showToast("Conectado! Os dados desse arquivo foram carregados.");
+        aplicarCatalogo();
       }
     }catch(err){
       if(err && err.name === "AbortError") return; // usuário cancelou a janela
@@ -1555,10 +1565,10 @@
         .then(function(){ marcarBackupFeito(); showToast("Backup compartilhado!"); })
         .catch(function(err){
           if(err && err.name === "AbortError") return;
-          baixarArquivo(json, nome);
+          baixarBackup(json, nome);
         });
     } else {
-      baixarArquivo(json, nome);
+      baixarBackup(json, nome);
     }
   }
   function baixarArquivo(conteudo, nome){
@@ -1569,9 +1579,14 @@
       a.href = url; a.download = nome;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      return true;
+    }catch(e){ return false; }
+  }
+  function baixarBackup(json, nome){
+    if(baixarArquivo(json, nome)){
       marcarBackupFeito();
       showToast("Backup salvo em " + nome, 3500);
-    }catch(e){
+    } else {
       showToast("Não consegui salvar o arquivo. Use “Copiar backup (texto)”.", 4000);
     }
   }
@@ -1594,40 +1609,182 @@
     } else { fallback(); }
   });
 
-  function importarBackup(raw){
+  // ---------- Importar ou restaurar (mostra o que tem antes de mudar qualquer coisa) ----------
+  var importPendente = null;
+  var IMPORT_CATS = [
+    {k:"receitas",   label:"Fichas técnicas",     marcado:true,  um:"nova", varios:"novas"},
+    {k:"compras",    label:"Compras (custos)",    marcado:true,  um:"nova", varios:"novas"},
+    {k:"produtos",   label:"Produtos",            marcado:true,  um:"novo", varios:"novos"},
+    {k:"clientes",   label:"Clientes",            marcado:false, um:"novo", varios:"novos"},
+    {k:"vendas",     label:"Vendas e pagamentos", marcado:false, extra:"traz junto os clientes delas"},
+    {k:"encomendas", label:"Encomendas",          marcado:false, um:"nova", varios:"novas", extra:"traz junto os clientes delas"}
+  ];
+  function resumoTotais(d){
+    var P = Catalogo.plural;
+    return Catalogo.juntar([P(d.vendas.length, "venda", "vendas"), P(d.clientes.length, "cliente", "clientes"), P(d.encomendas.length, "encomenda", "encomendas"),
+      P(d.produtos.length, "produto", "produtos"), P(d.receitas.length, "ficha técnica", "fichas técnicas"), P(d.compras.length, "compra", "compras")]);
+  }
+  function lerBackup(raw){
     raw = (raw || "").trim();
-    if(!raw){ showToast("O backup está vazio."); return false; }
+    if(!raw){ showToast("O backup está vazio."); return null; }
     var parsed;
     try{ parsed = JSON.parse(raw); }catch(err){
       showToast("Não consegui ler esse backup. Confira se copiou o texto todo.", 4000);
-      return false;
+      return null;
     }
     var chaves = Object.keys(emptyState());
     var valido = parsed && typeof parsed === "object" && !Array.isArray(parsed) && chaves.some(function(k){ return Array.isArray(parsed[k]); });
-    if(!valido){ showToast("Esse texto não parece um backup do Caderninho.", 4000); return false; }
-    var novo = normalizeState(parsed);
-    var resumo = novo.vendas.length+" vendas, "+novo.clientes.length+" clientes, "+novo.encomendas.length+" encomendas, "+novo.produtos.length+" produtos, "+novo.receitas.length+" fichas técnicas e "+novo.compras.length+" compras";
-    if(!window.confirm("Restaurar este backup?\n\nEle tem: "+resumo+".\n\nTodos os dados atuais deste aparelho serão SUBSTITUÍDOS.")) return false;
-    // Cópia de segurança do que existia antes
-    try{ localStorage.setItem(SAFETY_KEY, JSON.stringify(state)); }catch(e){}
-    state = novo;
-    saveState();
-    resetAllForms();
-    renderAll();
-    showToast("Backup restaurado!");
+    if(!valido){ showToast("Esse texto não parece um backup do Caderninho.", 4000); return null; }
+    var criadoEm = parsed._backup && typeof parsed._backup.criadoEm === "string" ? Date.parse(parsed._backup.criadoEm) : NaN;
+    return {dados: normalizeState(parsed), criadoEm: isNaN(criadoEm) ? null : isoFromDate(new Date(criadoEm))};
+  }
+  function abrirImportacao(raw){
+    var lido = lerBackup(raw);
+    if(!lido) return false;
+    // Simula numa cópia para contar só o que ainda não existe aqui
+    var copia = JSON.parse(JSON.stringify(state));
+    var novos = Catalogo.mesclar(copia, lido.dados, {cats:{receitas:true, compras:true, produtos:true, clientes:true, vendas:true, encomendas:true}, uid:uid});
+    importPendente = lido;
+    var algum = false;
+    $("import-resumo").textContent = "Este backup" + (lido.criadoEm ? " (de " + formatDateBR(lido.criadoEm) + ")" : "") + " tem: " + resumoTotais(lido.dados) + ".";
+    $("import-cats").innerHTML = IMPORT_CATS.map(function(c){
+      var n, desc;
+      if(c.k === "vendas"){
+        n = novos.vendas + novos.pagamentos;
+        var partes = [];
+        if(novos.vendas) partes.push(Catalogo.plural(novos.vendas, "venda", "vendas"));
+        if(novos.pagamentos) partes.push(Catalogo.plural(novos.pagamentos, "pagamento", "pagamentos"));
+        desc = partes.join(" e ");
+      } else {
+        n = novos[c.k];
+        desc = n ? (n + " " + (n === 1 ? c.um : c.varios)) : "";
+      }
+      if(n) algum = true;
+      return '<label class="check'+(n ? '' : ' is-zero')+'"><input type="checkbox" data-cat="'+c.k+'"'+(n && c.marcado ? ' checked' : '')+(n ? '' : ' disabled')+'>'
+        + ' <span>'+c.label+' — <span class="qtd">'+(n ? desc : 'nada novo')+'</span>'+(n && c.extra ? ' <small>('+c.extra+')</small>' : '')+'</span></label>';
+    }).join("");
+    $("btn-import-add").disabled = !algum;
+    if(!algum) $("import-resumo").textContent += " Tudo dele já está neste aparelho.";
+    $("import-preview").hidden = false;
+    $("import-preview").scrollIntoView({behavior:"smooth", block:"nearest"});
     return true;
   }
-  $("btn-import").addEventListener("click", function(){
-    if(importarBackup($("import-box").value)) $("import-box").value = "";
-  });
+  function fecharImportacao(limparTexto){
+    importPendente = null;
+    $("import-preview").hidden = true;
+    $("import-cats").innerHTML = "";
+    if(limparTexto) $("import-box").value = "";
+  }
+  $("btn-import").addEventListener("click", function(){ abrirImportacao($("import-box").value); });
   $("import-file").addEventListener("change", function(){
     var input = this;
     var file = input.files && input.files[0];
     if(!file) return;
     var reader = new FileReader();
-    reader.onload = function(){ importarBackup(String(reader.result || "")); input.value = ""; };
+    reader.onload = function(){ abrirImportacao(String(reader.result || "")); input.value = ""; };
     reader.onerror = function(){ showToast("Não consegui abrir o arquivo."); input.value = ""; };
     reader.readAsText(file);
+  });
+  $("btn-import-cancel").addEventListener("click", function(){ fecharImportacao(false); });
+  $("btn-import-add").addEventListener("click", function(){
+    if(!importPendente) return;
+    var cats = {};
+    $("import-cats").querySelectorAll("input[data-cat]").forEach(function(i){ if(i.checked) cats[i.getAttribute("data-cat")] = true; });
+    if(!Object.keys(cats).length){ showToast("Marque o que você quer adicionar."); return; }
+    try{ localStorage.setItem(SAFETY_KEY, JSON.stringify(state)); }catch(e){}
+    var res = Catalogo.mesclar(state, importPendente.dados, {cats:cats, uid:uid, comprasDasFichas:true});
+    saveState();
+    fecharImportacao(true);
+    renderAll();
+    var msg = Catalogo.resumo(res);
+    showToast(msg ? "Adicionado: " + msg + "." : "Nada novo para adicionar.", 4500);
+  });
+  $("btn-import-replace").addEventListener("click", function(){
+    if(!importPendente) return;
+    var novo = importPendente.dados;
+    if(!window.confirm("Substituir TUDO por este backup?\n\nEle tem: "+resumoTotais(novo)+".\n\nTodos os dados atuais deste aparelho serão APAGADOS e trocados pelos do backup.")) return;
+    // Cópia de segurança do que existia antes
+    try{ localStorage.setItem(SAFETY_KEY, JSON.stringify(state)); }catch(e){}
+    state = novo;
+    saveState();
+    fecharImportacao(true);
+    resetAllForms();
+    renderAll();
+    showToast("Backup restaurado!");
+    aplicarCatalogo();
+  });
+
+  // =====================================================================
+  //  CATÁLOGO: fichas técnicas, compras e produtos que chegam pela atualização
+  // =====================================================================
+  var CATALOGO_URL = "dados/catalogo.json";
+  var REPO_UPLOAD_URL = "https://github.com/NandoWalker/app-vendas/upload/main/dados";
+  var aplicandoCatalogo = null;
+  // Junta no aparelho só o que é novo do catálogo publicado com esta versão do app
+  function aplicarCatalogo(){
+    if(!window.Catalogo || !window.fetch) return Promise.resolve(null);
+    if(aplicandoCatalogo) return aplicandoCatalogo;
+    aplicandoCatalogo = fetch(CATALOGO_URL).then(function(r){ return r.ok ? r.json() : null; }).then(function(cat){
+      if(!cat || typeof cat !== "object" || Array.isArray(cat) || !cat.versao) return null;
+      var versao = String(cat.versao).slice(0, 64);
+      var info = state._catalogo || {versao:"", vistos:[]};
+      if(info.versao === versao) return null;
+      var fonte = normalizeState(cat);
+      var vistos = {};
+      info.vistos.forEach(function(id){ vistos[id] = true; });
+      var res = Catalogo.mesclar(state, fonte, {cats:{receitas:true, compras:true, produtos:true}, vistos:vistos, atualizarReceitas:true, uid:uid});
+      ["receitas","compras","produtos"].forEach(function(k){ fonte[k].forEach(function(x){ vistos[x.id] = true; }); });
+      state._catalogo = {versao:versao, vistos:Object.keys(vistos)};
+      saveState();
+      var msg = Catalogo.resumo(res);
+      if(msg){
+        renderAll();
+        setTimeout(function(){ showToast("Novidades da atualização: " + msg + ".", 5500); }, $("splash") ? 2000 : 0);
+      }
+      return res;
+    }).catch(function(){ return null; }).then(function(r){ aplicandoCatalogo = null; return r; });
+    return aplicandoCatalogo;
+  }
+
+  // Gera o catalogo.json para publicar (uso no computador)
+  $("btn-gerar-catalogo").addEventListener("click", function(){
+    var btn = this;
+    var cats = {receitas:$("pub-receitas").checked, compras:$("pub-compras").checked, produtos:$("pub-produtos").checked};
+    if(!cats.receitas && !cats.compras && !cats.produtos){ showToast("Marque o que você quer mandar."); return; }
+    var out = $("pub-resultado");
+    btn.disabled = true; btn.textContent = "Conferindo o que já foi publicado…";
+    // "?rede" faz buscar direto da internet a versão publicada mais recente
+    fetch(CATALOGO_URL + "?rede=" + Date.now(), {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(atual){
+      var g = Catalogo.gerarCatalogo(state, SEED_DATA, atual, cats);
+      var n = g.novidades, P = Catalogo.plural;
+      var partes = [];
+      if(n.receitasNovas.length) partes.push(P(n.receitasNovas.length, "ficha técnica nova", "fichas técnicas novas"));
+      if(n.receitasAlteradas.length) partes.push(P(n.receitasAlteradas.length, "ficha alterada", "fichas alteradas"));
+      if(n.compras.length) partes.push(P(n.compras.length, "compra nova", "compras novas"));
+      if(n.produtos.length) partes.push(P(n.produtos.length, "produto novo", "produtos novos"));
+      out.hidden = false;
+      if(!partes.length){
+        out.innerHTML = "<strong>Nada novo para publicar.</strong> Tudo o que está aqui já foi publicado.";
+        return;
+      }
+      if(!baixarArquivo(JSON.stringify(g.catalogo, null, 1) + "\n", "catalogo.json")){
+        out.textContent = "Não consegui baixar o arquivo. Tente de novo.";
+        return;
+      }
+      var nomes = n.receitasNovas.concat(n.receitasAlteradas).map(function(r){ return r.nome + (r.rendimento ? " (" + r.rendimento + ")" : ""); });
+      out.innerHTML = '<strong>Arquivo catalogo.json baixado</strong> com ' + escapeHtml(Catalogo.juntar(partes)) + '.'
+        + (nomes.length ? '<div class="hint">' + escapeHtml(nomes.join(" · ")) + '</div>' : '')
+        + 'Para publicar, escolha um jeito:<ol>'
+        + '<li>mande o arquivo para o Claude no chat; ou</li>'
+        + '<li><a href="' + REPO_UPLOAD_URL + '" target="_blank" rel="noopener">abra esta página do GitHub</a>, arraste o <strong>catalogo.json</strong> e clique em <strong>Commit changes</strong>.</li></ol>'
+        + '<div class="hint">Em poucos minutos sai a atualização; o celular recebe as novidades quando atualizar o app.</div>';
+    }).catch(function(){
+      out.hidden = false;
+      out.textContent = "Não consegui conferir o que já foi publicado. Precisa de internet: tente de novo.";
+    }).then(function(){ btn.disabled = false; btn.textContent = "Gerar arquivo de atualização"; });
   });
 
   // =====================================================================
@@ -1804,7 +1961,7 @@
   initSplash();
   resetAllForms();
   showTab(tabFromHash());
-  initFileStorage();
+  initFileStorage().then(aplicarCatalogo);
   requestPersistentStorage();
   renderInstallCard();
   initServiceWorker();
