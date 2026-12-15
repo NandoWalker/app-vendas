@@ -134,7 +134,19 @@ select.btn-small{display:block; padding-right:32px;}
 #storage-actions > .full{flex-basis:100%;}
 .file-btn{display:flex; align-items:center; justify-content:center;}
 
-.search input{width:100%; padding:11px 14px; border-radius:99px; border:1px solid var(--rule); background:var(--surface); color:var(--ink); font:inherit; margin-bottom:14px;}
+.search input{width:100%; padding:11px 14px 11px 38px; border-radius:99px; border:1px solid var(--rule); background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A6354' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center; color:var(--ink); font:inherit; margin-bottom:14px;}
+
+/* Formulários: só abrem quando pedidos (＋ ou ✎). Com um aberto, a lista e a busca somem (modo foco). */
+.view:not(.editando) .form-card{display:none;}
+.view.editando .so-lista, .view.editando .pill-nav{display:none !important;}
+.form-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+.form-head h2.section-title{margin:0;}
+.list-bar{display:flex; align-items:center; gap:8px; margin-bottom:14px;}
+.list-bar .search{flex:1; min-width:0;}
+.list-bar .search input{margin-bottom:0;}
+.btn-novo{flex-shrink:0; display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 14px; border-radius:99px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:0.88rem; white-space:nowrap;}
+.btn-novo span{font-size:1.05rem; line-height:1;}
+.btn-novo:active{background:var(--accent); color:var(--accent-ink);}
 
 /* ---------- Linhas de itens (venda, encomenda, ficha técnica) ---------- */
 .cart-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:8px;}
@@ -378,8 +390,9 @@ table.tabela-vendas tbody tr:hover{background:var(--surface-2);}
   .stats{grid-template-columns:repeat(4,1fr); gap:12px;}
   .dash-grid{grid-template-columns:2fr 1fr; align-items:start;}
   .row2, .row3{gap:14px;}
-  .venda-layout{display:grid; grid-template-columns:400px 1fr; gap:20px; align-items:start;}
-  .venda-layout .card.form-card{position:sticky; top:24px;}
+  .view.editando .form-card{max-width:760px;}
+  .list-bar .search{flex:0 1 440px;}
+  .list-bar .btn-novo{margin-left:auto;}
   .cart-row{grid-template-columns:1fr 84px 110px 40px; grid-template-areas:"prod qtd preco rm"; padding-bottom:0; border-bottom:none;}
   .cart-row.receita-row{grid-template-columns:0.8fr 1.2fr 90px 40px; grid-template-areas:"etapa prod qtd rm";}
   .cart-row .rm{width:40px; height:40px;}

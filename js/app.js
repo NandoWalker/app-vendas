@@ -511,16 +511,29 @@
   }
   function navigateTo(tab){
     if(tab === currentTab){ window.scrollTo({top:0, behavior:"smooth"}); return; }
-    var url = tab === "painel" ? location.pathname + location.search : "#" + tab;
     var st = history.state || {};
+    // Formulário aberto ocupa uma entrada no histórico: volta dela antes de trocar de aba (o rascunho fica guardado)
+    if(st.form){ navPendente = tab; history.back(); return; }
+    var url = tab === "painel" ? location.pathname + location.search : "#" + tab;
     if(tab === "painel" && st.fromPainel){ history.back(); return; } // o "popstate" mostra o painel
     try{
       if(currentTab === "painel") history.pushState({tab:tab, fromPainel:true}, "", url);
       else history.replaceState({tab:tab, fromPainel:!!st.fromPainel}, "", url);
     }catch(e){}
     showTab(tab);
+    // Voltando para uma aba com formulário aberto: o "voltar" do celular volta a fechar o formulário
+    var v = $("view-" + tab);
+    if(v && v.classList.contains("editando")) marcarFormNoHistorico();
   }
-  window.addEventListener("popstate", function(){ showTab(tabFromHash()); });
+  var navPendente = null, ignorarPop = 0;
+  window.addEventListener("popstate", function(){
+    if(ignorarPop > 0){ ignorarPop--; return; }
+    if(navPendente){ var t = navPendente; navPendente = null; navigateTo(t); return; }
+    var alvo = tabFromHash();
+    // "Voltar" do celular com formulário aberto: fecha o formulário e continua na aba
+    if(alvo === currentTab && !(history.state || {}).form) fecharFormDaAba(currentTab);
+    showTab(alvo);
+  });
   document.querySelectorAll("nav.bottomnav button").forEach(function(btn){
     btn.addEventListener("click", function(){ navigateTo(btn.getAttribute("data-tab")); });
   });
@@ -551,10 +564,57 @@
       if(i > -1 && els[i+1]) els[i+1].focus(); else t.blur();
     });
   }
-  function scrollToForm(titleId){
-    var card = $(titleId).closest(".card");
-    if(card) card.scrollIntoView({behavior:"smooth", block:"start"});
+  // ---------- Formulários: abrem sob demanda e escondem a lista enquanto abertos ----------
+  var FORM_VIEW = {venda:"view-vendas", encomenda:"view-encomendas", cliente:"view-clientes", produto:"view-produtos", receita:"view-custos", compra:"view-custos"};
+  var FORM_PRIMEIRO = {venda:"venda-cliente", encomenda:"encomenda-cliente", cliente:"cliente-nome", produto:"produto-nome", receita:"receita-nome", compra:"compra-insumo"};
+  var FORM_RESET = {};   // preenchido mais abaixo, quando as funções de cada formulário existem
+  function marcarFormNoHistorico(){
+    try{
+      var st = history.state || {};
+      if(!st.form) history.pushState(Object.assign({}, st, {form:true}), "", location.href);
+    }catch(e){}
   }
+  function abrirForm(tipo, focar){
+    var v = $(FORM_VIEW[tipo]);
+    v.classList.add("editando");
+    v.setAttribute("data-form", tipo);
+    confirmDelete = {type:null, id:null};
+    marcarFormNoHistorico();
+    if(focar){ var campo = $(FORM_PRIMEIRO[tipo]); if(campo) try{ campo.focus({preventScroll:true}); }catch(e){ campo.focus(); } }
+    window.scrollTo(0, 0);
+  }
+  // Fecha (e limpa) o formulário. semHistorico: quando quem fechou foi o próprio "voltar".
+  function fecharForm(tipo, semHistorico){
+    var v = $(FORM_VIEW[tipo]);
+    if(FORM_RESET[tipo]) FORM_RESET[tipo]();
+    if(!v.classList.contains("editando") || v.getAttribute("data-form") !== tipo) return;
+    v.classList.remove("editando");
+    v.removeAttribute("data-form");
+    if(!semHistorico && (history.state || {}).form){ ignorarPop++; history.back(); }
+    window.scrollTo(0, 0);
+  }
+  function fecharFormDaAba(tab){
+    var v = $("view-" + tab);
+    var tipo = v && v.getAttribute("data-form");
+    if(tipo) fecharForm(tipo, true);
+  }
+  function fecharTodosForms(){
+    Object.keys(FORM_VIEW).forEach(function(t){
+      var v = $(FORM_VIEW[t]);
+      v.classList.remove("editando");
+      v.removeAttribute("data-form");
+    });
+    try{ var st = history.state || {}; if(st.form) history.replaceState(Object.assign({}, st, {form:false}), "", location.href); }catch(e){}
+  }
+  document.addEventListener("click", function(e){
+    var novo = attrFrom(e, "data-novo");
+    if(novo && FORM_VIEW[novo]){ FORM_RESET[novo](); abrirForm(novo, true); return; }
+    var fechar = attrFrom(e, "data-fechar");
+    if(fechar && FORM_VIEW[fechar]) fecharForm(fechar);
+  });
+  // Busca sem diferenciar maiúsculas nem acentos ("maca" acha "Maçã")
+  function norm(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+  function termoBusca(id){ return norm($(id).value); }
 
   // =====================================================================
   //  LINHAS DE ITENS (compartilhado por venda e encomenda)
@@ -652,7 +712,6 @@
     $("venda-total").textContent = formatBRL(0);
     $("venda-form-title").textContent = "Nova venda";
     $("venda-btn-submit").textContent = "Registrar venda";
-    $("venda-btn-cancel").hidden = true;
     $("venda-link-note").hidden = true;
   }
   elVendaForm.addEventListener("submit", function(e){
@@ -686,17 +745,17 @@
       showToast(enc ? "Venda registrada e encomenda entregue!" : "Venda registrada!");
     }
     saveState();
-    resetVendaForm();
+    fecharForm("venda");
     renderAll();
   });
-  $("venda-btn-cancel").addEventListener("click", resetVendaForm);
+  $("venda-btn-cancel").addEventListener("click", function(){ fecharForm("venda"); });
 
   function sortVendasDesc(a,b){ return (b.data+b.id).localeCompare(a.data+a.id); }
   function filtrarVendas(){
-    var termo = $("venda-busca").value.trim().toLowerCase();
+    var termo = termoBusca("venda-busca");
     return state.vendas.filter(function(v){
       if(!termo) return true;
-      return v.clienteNome.toLowerCase().indexOf(termo) > -1 || v.itens.some(function(it){ return it.produto.toLowerCase().indexOf(termo) > -1; });
+      return norm(v.clienteNome).indexOf(termo) > -1 || v.itens.some(function(it){ return norm(it.produto).indexOf(termo) > -1; });
     }).sort(sortVendasDesc);
   }
   function vendaBadge(v, saldos){
@@ -792,8 +851,7 @@
       $("venda-total").textContent = formatBRL(cartTotal(cartVenda));
       $("venda-form-title").textContent = "Editar venda";
       $("venda-btn-submit").textContent = "Salvar alteração";
-      $("venda-btn-cancel").hidden = false;
-      scrollToForm("venda-form-title");
+      abrirForm("venda");
       return;
     }
     handleDeleteClicks(e);
@@ -828,17 +886,17 @@
       state.vendas = state.vendas.filter(function(v){return v.id!==id;});
       state.pagamentos = state.pagamentos.filter(function(p){ return p.vendaId !== id; });
       state.encomendas.forEach(function(enc){ if(enc.vendaGeradaId === id) enc.vendaGeradaId = null; });
-      if(editingVendaId===id) resetVendaForm();
+      if(editingVendaId===id) fecharForm("venda");
       showToast("Venda excluída.");
     }
-    if(type === "encomenda"){ state.encomendas = state.encomendas.filter(function(v){return v.id!==id;}); if(editingEncomendaId===id) resetEncomendaForm(); if(linkEncomendaId===id) resetVendaForm(); showToast("Encomenda excluída."); }
-    if(type === "cliente"){ state.clientes = state.clientes.filter(function(v){return v.id!==id;}); if(editingClienteId===id) resetClienteForm(); showToast("Cliente removido."); }
+    if(type === "encomenda"){ state.encomendas = state.encomendas.filter(function(v){return v.id!==id;}); if(editingEncomendaId===id) fecharForm("encomenda"); if(linkEncomendaId===id) fecharForm("venda"); showToast("Encomenda excluída."); }
+    if(type === "cliente"){ state.clientes = state.clientes.filter(function(v){return v.id!==id;}); if(editingClienteId===id) fecharForm("cliente"); showToast("Cliente removido."); }
     if(type === "pagamento"){ state.pagamentos = state.pagamentos.filter(function(p){return p.id!==id;}); showToast("Pagamento excluído."); }
-    if(type === "produto"){ state.produtos = state.produtos.filter(function(v){return v.id!==id;}); if(editingProdutoId===id) resetProdutoForm(); showToast("Produto removido."); }
+    if(type === "produto"){ state.produtos = state.produtos.filter(function(v){return v.id!==id;}); if(editingProdutoId===id) fecharForm("produto"); showToast("Produto removido."); }
     if(type === "receita"){
       state.receitas = state.receitas.filter(function(v){return v.id!==id;});
       state.produtos.forEach(function(p){ if(p.receitaId === id) p.receitaId = ""; });
-      if(editingReceitaId===id) resetReceitaForm();
+      if(editingReceitaId===id) fecharForm("receita");
       showToast("Ficha técnica removida.");
     }
     if(type === "compra"){ state.compras = state.compras.filter(function(v){return v.id!==id;}); showToast("Compra removida."); }
@@ -859,7 +917,6 @@
     $("encomenda-total").textContent = formatBRL(0);
     $("encomenda-form-title").textContent = "Nova encomenda";
     $("encomenda-btn-submit").textContent = "Registrar encomenda";
-    $("encomenda-btn-cancel").hidden = true;
   }
   elEncomendaForm.addEventListener("submit", function(e){
     e.preventDefault();
@@ -881,19 +938,23 @@
       showToast("Encomenda registrada!");
     }
     saveState();
-    resetEncomendaForm();
+    fecharForm("encomenda");
     renderAll();
   });
-  $("encomenda-btn-cancel").addEventListener("click", resetEncomendaForm);
+  $("encomenda-btn-cancel").addEventListener("click", function(){ fecharForm("encomenda"); });
 
   function encomendaAberta(e){ return e.status !== "entregue" && e.status !== "cancelado"; }
   function renderEncomendas(){
     // Abertas primeiro (da entrega mais próxima para a mais distante), depois as finalizadas (mais recentes primeiro)
     var abertas = state.encomendas.filter(encomendaAberta).sort(function(a,b){ return a.dataEntrega.localeCompare(b.dataEntrega); });
     var fechadas = state.encomendas.filter(function(e){ return !encomendaAberta(e); }).sort(function(a,b){ return b.dataEntrega.localeCompare(a.dataEntrega); });
-    var lista = abertas.concat(fechadas);
+    var termo = termoBusca("encomenda-busca");
+    var lista = abertas.concat(fechadas).filter(function(v){
+      if(!termo) return true;
+      return norm(v.clienteNome).indexOf(termo) > -1 || norm(v.obs).indexOf(termo) > -1 || v.itens.some(function(it){ return norm(it.produto).indexOf(termo) > -1; });
+    });
     var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma encomenda registrada ainda.</div>';
+    if(lista.length === 0) html = '<div class="empty-note">'+(state.encomendas.length ? "Nenhuma encomenda encontrada." : "Nenhuma encomenda registrada ainda.")+'</div>';
     lista.forEach(function(v){
       if(confirmDelete.type === "encomenda" && confirmDelete.id === v.id){
         html += confirmRowHtml("Excluir encomenda de "+v.clienteNome+"?", "encomenda:"+v.id, "Excluir");
@@ -940,8 +1001,7 @@
       $("encomenda-total").textContent = formatBRL(cartTotal(cartEncomenda));
       $("encomenda-form-title").textContent = "Editar encomenda";
       $("encomenda-btn-submit").textContent = "Salvar alteração";
-      $("encomenda-btn-cancel").hidden = false;
-      scrollToForm("encomenda-form-title");
+      abrirForm("encomenda");
       return;
     }
     if(vendaId){ lancarEncomendaComoVenda(vendaId); return; }
@@ -977,12 +1037,11 @@
     $("venda-total").textContent = formatBRL(cartTotal(cartVenda));
     $("venda-form-title").textContent = "Venda da encomenda";
     $("venda-btn-submit").textContent = "Registrar venda";
-    $("venda-btn-cancel").hidden = false;
     var note = "Encomenda de " + enc.clienteNome + " (entrega " + formatDateBR(enc.dataEntrega) + "). Ao registrar, ela é marcada como entregue.";
     if(enc.sinal > 0) note += " Sinal já pago: " + formatBRL(enc.sinal) + " — se escolher Fiado, o sinal é descontado do saldo.";
     $("venda-link-note").textContent = note;
     $("venda-link-note").hidden = false;
-    scrollToForm("venda-form-title");
+    abrirForm("venda");
   }
 
   // =====================================================================
@@ -994,7 +1053,6 @@
     elClienteForm.reset();
     $("cliente-form-title").textContent = "Novo cliente";
     $("cliente-btn-submit").textContent = "Salvar cliente";
-    $("cliente-btn-cancel").hidden = true;
   }
   elClienteForm.addEventListener("submit", function(e){
     e.preventDefault();
@@ -1016,14 +1074,14 @@
       showToast("Cliente cadastrado!");
     }
     saveState();
-    resetClienteForm();
+    fecharForm("cliente");
     renderAll();
   });
-  $("cliente-btn-cancel").addEventListener("click", resetClienteForm);
+  $("cliente-btn-cancel").addEventListener("click", function(){ fecharForm("cliente"); });
 
   function renderClientes(){
-    var termo = $("cliente-busca").value.trim().toLowerCase();
-    var lista = state.clientes.filter(function(c){ return !termo || c.nome.toLowerCase().indexOf(termo) > -1 || (c.telefone||"").indexOf(termo) > -1; })
+    var termo = termoBusca("cliente-busca");
+    var lista = state.clientes.filter(function(c){ return !termo || norm(c.nome).indexOf(termo) > -1 || (c.telefone||"").indexOf(termo) > -1; })
       .slice().sort(function(a,b){ return a.nome.localeCompare(b.nome, "pt-BR"); });
     var html = "";
     if(lista.length === 0) html = '<div class="empty-note">'+(state.clientes.length ? "Nenhum cliente encontrado." : "Nenhum cliente cadastrado ainda.")+'</div>';
@@ -1093,8 +1151,7 @@
       $("cliente-obs").value = c.obs || "";
       $("cliente-form-title").textContent = "Editar cliente";
       $("cliente-btn-submit").textContent = "Salvar alteração";
-      $("cliente-btn-cancel").hidden = false;
-      scrollToForm("cliente-form-title");
+      abrirForm("cliente");
       return;
     }
     if(toggleId){
@@ -1133,7 +1190,6 @@
     elProdutoForm.reset();
     $("produto-form-title").textContent = "Novo produto";
     $("produto-btn-submit").textContent = "Salvar produto";
-    $("produto-btn-cancel").hidden = true;
   }
   elProdutoForm.addEventListener("submit", function(e){
     e.preventDefault();
@@ -1152,10 +1208,10 @@
       showToast("Produto cadastrado!");
     }
     saveState();
-    resetProdutoForm();
+    fecharForm("produto");
     renderAll();
   });
-  $("produto-btn-cancel").addEventListener("click", resetProdutoForm);
+  $("produto-btn-cancel").addEventListener("click", function(){ fecharForm("produto"); });
 
   function renderProdutos(){
     var selReceita = $("produto-receita");
@@ -1165,8 +1221,8 @@
     }).join("");
     selReceita.value = currentVal;
 
-    var termo = $("produto-busca").value.trim().toLowerCase();
-    var lista = state.produtos.filter(function(p){ return !termo || p.nome.toLowerCase().indexOf(termo) > -1 || (p.categoria||"").toLowerCase().indexOf(termo) > -1; })
+    var termo = termoBusca("produto-busca");
+    var lista = state.produtos.filter(function(p){ return !termo || norm(p.nome).indexOf(termo) > -1 || norm(p.categoria).indexOf(termo) > -1; })
       .slice().sort(function(a,b){ return a.nome.localeCompare(b.nome, "pt-BR"); });
     var html = "";
     if(lista.length === 0) html = '<div class="empty-note">'+(state.produtos.length ? "Nenhum produto encontrado." : "Nenhum produto cadastrado ainda.")+'</div>';
@@ -1205,8 +1261,7 @@
       $("produto-receita").value = p.receitaId || "";
       $("produto-form-title").textContent = "Editar produto";
       $("produto-btn-submit").textContent = "Salvar alteração";
-      $("produto-btn-cancel").hidden = false;
-      scrollToForm("produto-form-title");
+      abrirForm("produto");
       return;
     }
     handleDeleteClicks(e);
@@ -1217,6 +1272,10 @@
   // =====================================================================
   var elCompraForm = $("compra-form");
   preventEnterSubmit(elCompraForm);
+  function resetCompraForm(){
+    elCompraForm.reset();
+    $("compra-data").value = todayISO();
+  }
   elCompraForm.addEventListener("submit", function(e){
     e.preventDefault();
     var insumo = $("compra-insumo").value.trim();
@@ -1227,11 +1286,11 @@
     if(!insumo || qtd <= 0){ showToast("Preencha o insumo e a quantidade."); return; }
     state.compras.push({id:uid(), data:data, insumoNome:insumo, unidade:unidade, quantidade:qtd, valorPago:valor});
     saveState();
-    elCompraForm.reset();
-    $("compra-data").value = todayISO();
+    fecharForm("compra");
     showToast("Compra registrada!");
     renderAll();
   });
+  $("compra-btn-cancel").addEventListener("click", function(){ fecharForm("compra"); });
   // Ao escolher um insumo já conhecido, sugere a última unidade usada
   $("compra-insumo").addEventListener("change", function(){
     var un = $("compra-unidade");
@@ -1241,9 +1300,11 @@
   });
 
   function renderCompras(){
-    var lista = state.compras.slice().sort(function(a,b){ return (b.data+b.id).localeCompare(a.data+a.id); });
+    var termo = termoBusca("compra-busca");
+    function bate(nome){ return !termo || norm(nome).indexOf(termo) > -1; }
+    var lista = state.compras.filter(function(c){ return bate(c.insumoNome); }).sort(function(a,b){ return (b.data+b.id).localeCompare(a.data+a.id); });
     var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma compra registrada ainda.</div>';
+    if(lista.length === 0) html = '<div class="empty-note">'+(state.compras.length ? "Nenhuma compra encontrada." : "Nenhuma compra registrada ainda.")+'</div>';
     lista.forEach(function(c){
       if(confirmDelete.type === "compra" && confirmDelete.id === c.id){
         html += confirmRowHtml("Excluir compra de "+c.insumoNome+"?", "compra:"+c.id, "Excluir");
@@ -1259,7 +1320,7 @@
 
     var nomes = listaInsumosUnicos();
     var tbl = '<tr><th>Insumo</th><th>Un.</th><th class="num">Último</th><th class="num">Médio</th></tr>';
-    nomes.forEach(function(n){
+    nomes.filter(bate).forEach(function(n){
       var stats = computeInsumoStats(n);
       tbl += '<tr><td>'+escapeHtml(n)+'</td><td>'+escapeHtml(stats.unidade)+'</td><td class="num">'+formatUnitCost(stats.custoUltimo)+'</td><td class="num">'+formatUnitCost(stats.custoMedio)+'</td></tr>';
     });
@@ -1336,7 +1397,6 @@
     renderReceitaCart();
     $("receita-form-title").textContent = "Nova ficha técnica";
     $("receita-btn-submit").textContent = "Salvar ficha técnica";
-    $("receita-btn-cancel").hidden = true;
   }
   elReceitaForm.addEventListener("submit", function(e){
     e.preventDefault();
@@ -1355,15 +1415,17 @@
       showToast("Ficha técnica salva!");
     }
     saveState();
-    resetReceitaForm();
+    fecharForm("receita");
     renderAll();
   });
-  $("receita-btn-cancel").addEventListener("click", resetReceitaForm);
+  $("receita-btn-cancel").addEventListener("click", function(){ fecharForm("receita"); });
 
   function renderReceitas(){
-    var lista = state.receitas.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome, "pt-BR"); });
+    var termo = termoBusca("receita-busca");
+    var lista = state.receitas.filter(function(r){ return !termo || norm(r.nome).indexOf(termo) > -1 || norm(r.rendimento).indexOf(termo) > -1; })
+      .sort(function(a,b){ return (a.nome+" "+a.rendimento).localeCompare(b.nome+" "+b.rendimento, "pt-BR"); });
     var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">Nenhuma ficha técnica cadastrada ainda.</div>';
+    if(lista.length === 0) html = '<div class="empty-note">'+(state.receitas.length ? "Nenhuma ficha encontrada." : "Nenhuma ficha técnica cadastrada ainda.")+'</div>';
     lista.forEach(function(r){
       if(confirmDelete.type === "receita" && confirmDelete.id === r.id){
         html += confirmRowHtml("Excluir ficha de "+r.nome+"?", "receita:"+r.id, "Excluir");
@@ -1377,6 +1439,11 @@
     });
     $("lista-receitas").innerHTML = html;
   }
+  $("receita-busca").addEventListener("input", renderReceitas);
+  $("encomenda-busca").addEventListener("input", renderEncomendas);
+  $("compra-busca").addEventListener("input", renderCompras);
+  FORM_RESET = {venda:resetVendaForm, encomenda:resetEncomendaForm, cliente:resetClienteForm, produto:resetProdutoForm, receita:resetReceitaForm, compra:resetCompraForm};
+
   $("lista-receitas").addEventListener("click", function(e){
     var editId = attrFrom(e, "data-edit-receita");
     if(editId){
@@ -1392,8 +1459,7 @@
       renderReceitaCart();
       $("receita-form-title").textContent = "Editar ficha técnica";
       $("receita-btn-submit").textContent = "Salvar alteração";
-      $("receita-btn-cancel").hidden = false;
-      scrollToForm("receita-form-title");
+      abrirForm("receita");
       return;
     }
     handleDeleteClicks(e);
@@ -1953,8 +2019,8 @@
     resetClienteForm();
     resetProdutoForm();
     resetReceitaForm();
-    elCompraForm.reset();
-    $("compra-data").value = todayISO();
+    resetCompraForm();
+    fecharTodosForms();
   }
 
   loadState();
