@@ -12,6 +12,8 @@ App de vendas para confeitaria: vendas, encomendas, clientes (com fiado), produt
 | `css/app.css` | Visual (celular primeiro; vira layout com menu lateral em telas ≥ 960px) |
 | `js/app.js` | Toda a lógica |
 | `js/seed.js` | Fichas técnicas e compras iniciais (usadas só no primeiro acesso, se o aparelho estiver vazio) |
+| `js/catalogo.js` | Regras de “só adicionar o que é novo” (catálogo publicado e importação de arquivo) |
+| `dados/catalogo.json` | Fichas técnicas, compras e produtos publicados: chegam aos aparelhos junto com a atualização do app |
 | `sw.js` | Service worker: guarda o app para uso offline e avisa quando há versão nova |
 | `manifest.webmanifest` | Nome, ícones e cores para instalação |
 | `fonts/`, `icons/` | Fontes (Fraunces e Karla, licença OFL) e ícones, hospedados no próprio app |
@@ -39,12 +41,39 @@ Os dados do navegador **não passam sozinhos** de um endereço para outro. Entã
 
 1. Na versão antiga: Painel → “Como usar sem internet + backup” → **Copiar backup completo**.
 2. Mande esse texto para você mesmo (WhatsApp, e-mail…).
-3. No app novo: aba **⚙️ Ajustes** → Restaurar backup → cole o texto → **Restaurar backup colado**.
+3. No app novo: aba **⚙️ Ajustes** → Importar ou restaurar → cole o texto → **Ler backup colado** → **Substituir TUDO deste aparelho por este backup**.
 
 ## Backup
 
-Os dados ficam só no aparelho. Use **⚙️ Ajustes → Salvar backup em arquivo** com frequência (o Painel avisa quando o último backup tem mais de 7 dias): no celular abre o compartilhamento (WhatsApp, Drive, e-mail); no computador baixa um arquivo `.json`. Para restaurar, use “Escolher arquivo de backup…” ou cole o texto.
-Antes de qualquer restauração, o app guarda automaticamente uma cópia dos dados atuais.
+Os dados ficam só no aparelho. Use **⚙️ Ajustes → Salvar backup em arquivo** com frequência (o Painel avisa quando o último backup tem mais de 7 dias): no celular abre o compartilhamento (WhatsApp, Drive, e-mail); no computador baixa um arquivo `.json`.
+
+## Importar ou restaurar
+
+Em **⚙️ Ajustes → Importar ou restaurar**, escolha o arquivo (ou cole o texto). O app mostra o que há de **novo** no backup, por tipo, e você escolhe:
+
+- **Adicionar selecionados**: só entra o que ainda não existe no aparelho. Nada é apagado nem alterado.
+  - Fichas técnicas, compras e produtos vêm marcados.
+  - Clientes, vendas e encomendas vêm desmarcados.
+  - Vendas e encomendas trazem junto os clientes que faltarem.
+- **Substituir TUDO**: troca todos os dados do aparelho pelos do backup.
+
+Antes de importar ou restaurar, o app guarda automaticamente uma cópia dos dados atuais.
+
+## Mandar fichas técnicas e custos novos para o celular (pela atualização)
+
+As fichas técnicas, compras e produtos publicados em `dados/catalogo.json` chegam aos aparelhos junto com a atualização do app.
+
+- Só **entra o que é novo**: nada do que está no celular é apagado.
+- Item que já chegou uma vez e foi apagado no celular **não volta**.
+- Ficha técnica **alterada** só é atualizada no celular se lá ela ainda estiver igual à versão publicada antes. Se alguém mexeu nela no celular, a versão do celular fica.
+
+Para publicar o que você criou no computador:
+
+1. No app, no computador: **⚙️ Ajustes → Mandar fichas e custos para o celular → Gerar arquivo de atualização**. Baixa um `catalogo.json` com o que ainda não foi publicado.
+2. Mande o arquivo para o Claude, ou envie-o em [github.com/NandoWalker/app-vendas/upload/main/dados](https://github.com/NandoWalker/app-vendas/upload/main/dados) → **Commit changes**.
+3. Em poucos minutos a atualização sai. No celular, toque em **Atualizar** quando aparecer o aviso.
+
+Clientes e vendas **nunca** vão por esse caminho: o repositório é público. Para eles use a importação de arquivo (acima), mandando o backup em particular.
 
 ## Rodar localmente
 

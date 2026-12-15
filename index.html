@@ -23,6 +23,7 @@
   <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <script src="js/seed.js" defer></script>
+  <script src="js/catalogo.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -324,17 +325,42 @@
         </div>
 
         <div class="card" id="restore-card">
-          <h2 class="section-title">♻️ Restaurar backup</h2>
-          <p class="config-text">Atenção: restaurar <strong>substitui</strong> todos os dados atuais pelos do backup.</p>
+          <h2 class="section-title">♻️ Importar ou restaurar</h2>
+          <p class="config-text">Escolha um arquivo de backup. Antes de mudar qualquer coisa, o app mostra o que tem nele e você decide: <strong>só adicionar o que é novo</strong> ou <strong>substituir tudo</strong>.</p>
           <div class="actions-form">
-            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo de backup…</label>
+            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo…</label>
             <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
           </div>
           <p class="hint">Ou cole o texto de um backup copiado (inclusive da versão antiga do Caderninho):</p>
           <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..." aria-label="Colar backup"></textarea>
           <div class="actions-form">
-            <button type="button" class="btn-ghost" id="btn-import">Restaurar backup colado</button>
+            <button type="button" class="btn-ghost" id="btn-import">Ler backup colado</button>
           </div>
+          <div class="import-preview" id="import-preview" hidden>
+            <p class="config-text" id="import-resumo"></p>
+            <p class="import-sub">O que ainda <strong>não está</strong> neste aparelho:</p>
+            <div class="check-list" id="import-cats"></div>
+            <p class="hint">Adicionar não apaga nem altera nada do que já existe aqui.</p>
+            <div class="actions-form stack-mobile">
+              <button type="button" class="btn-primary" id="btn-import-add">Adicionar selecionados</button>
+              <button type="button" class="btn-ghost" id="btn-import-cancel">Cancelar</button>
+            </div>
+            <button type="button" class="btn-link-danger" id="btn-import-replace">Substituir TUDO deste aparelho por este backup</button>
+          </div>
+        </div>
+
+        <div class="card so-pc" id="publicar-card">
+          <h2 class="section-title">📤 Mandar fichas e custos para o celular</h2>
+          <p class="config-text">Para usar no computador. Gera um arquivo só com o que você criou aqui e <strong>ainda não foi publicado</strong>. Depois de publicado, o celular recebe na próxima atualização do app, sem mexer no que já está lá.</p>
+          <div class="check-list">
+            <label class="check"><input type="checkbox" id="pub-receitas" checked> <span>Fichas técnicas <small>(novas e alteradas)</small></span></label>
+            <label class="check"><input type="checkbox" id="pub-compras" checked> <span>Compras (custos)</span></label>
+            <label class="check"><input type="checkbox" id="pub-produtos"> <span>Produtos</span></label>
+          </div>
+          <div class="actions-form">
+            <button type="button" class="btn-primary" id="btn-gerar-catalogo">Gerar arquivo de atualização</button>
+          </div>
+          <div class="pub-resultado" id="pub-resultado" hidden></div>
         </div>
 
         <div class="card" id="storage-card">
