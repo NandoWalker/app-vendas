@@ -1,6 +1,6 @@
 # Caderninho Completo — app de vendas
 
-App de vendas para confeitaria: vendas, encomendas, clientes (com fiado), produtos, compras de insumos e fichas técnicas com custo e preço sugerido.
+App de vendas para confeitaria: vendas, encomendas, clientes (com fiado), produtos, compras de insumos e fichas técnicas com custo e preço sugerido. Abre com uma tela de abertura animada e tem uma aba ⚙️ Ajustes com backup, restauração, armazenamento, instalação e versão.
 
 É um **PWA** (Progressive Web App): abre no navegador, pode ser **instalado no celular** com ícone na tela inicial e **funciona sem internet**. Os dados ficam guardados no próprio aparelho.
 
@@ -39,11 +39,11 @@ Os dados do navegador **não passam sozinhos** de um endereço para outro. Entã
 
 1. Na versão antiga: Painel → “Como usar sem internet + backup” → **Copiar backup completo**.
 2. Mande esse texto para você mesmo (WhatsApp, e-mail…).
-3. No app novo: Painel → **Backup, restauração e instalação** → cole o texto → **Restaurar backup colado**.
+3. No app novo: aba **⚙️ Ajustes** → Restaurar backup → cole o texto → **Restaurar backup colado**.
 
 ## Backup
 
-Os dados ficam só no aparelho. Use **Painel → Fazer backup agora** com frequência: no celular abre o compartilhamento (WhatsApp, Drive, e-mail); no computador baixa um arquivo `.json`. Para restaurar, use “Escolher arquivo de backup…” ou cole o texto.
+Os dados ficam só no aparelho. Use **⚙️ Ajustes → Salvar backup em arquivo** com frequência (o Painel avisa quando o último backup tem mais de 7 dias): no celular abre o compartilhamento (WhatsApp, Drive, e-mail); no computador baixa um arquivo `.json`. Para restaurar, use “Escolher arquivo de backup…” ou cole o texto.
 Antes de qualquer restauração, o app guarda automaticamente uma cópia dos dados atuais.
 
 ## Rodar localmente
