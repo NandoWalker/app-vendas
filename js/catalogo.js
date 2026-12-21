@@ -33,11 +33,15 @@
     }
     return ("0000000" + (h1 >>> 0).toString(16)).slice(-8) + ("0000000" + (h2 >>> 0).toString(16)).slice(-8);
   }
+  function unidadesDe(r){ var u = Number(r && r.unidades); return (isFinite(u) && u > 0) ? u : 0; }
   function impressaoReceita(r){
-    return hash(JSON.stringify([
+    var partes = [
       txt(r.nome), txt(r.rendimento), n6(r.margem1 || 1.5), n6(r.margem2 || 2),
       (Array.isArray(r.itens) ? r.itens : []).filter(Boolean).map(function(it){ return [txt(it.etapa), txt(it.insumoNome), n6(it.quantidade)]; })
-    ]));
+    ];
+    // "unidades" só entra quando preenchido: fichas sem ele mantêm a mesma impressão de antes
+    if(unidadesDe(r)) partes.push(n6(unidadesDe(r)));
+    return hash(JSON.stringify(partes));
   }
   var RE_IMPRESSAO = /^[0-9a-f]{16}$/;
   function anterioresDe(r){
@@ -50,13 +54,15 @@
   function chaveCliente(c){ return txt(c.nome); }
 
   function receitaLimpa(r, id){
-    return {
+    var out = {
       id: id, nome: String(r.nome || ""), rendimento: String(r.rendimento || ""),
       margem1: Number(r.margem1) || 1.5, margem2: Number(r.margem2) || 2,
       itens: (Array.isArray(r.itens) ? r.itens : []).filter(Boolean).map(function(it){
         return {etapa: String(it.etapa || ""), insumoNome: String(it.insumoNome || ""), quantidade: Number(it.quantidade) || 0};
       })
     };
+    if(unidadesDe(r)) out.unidades = unidadesDe(r);
+    return out;
   }
   function compraLimpa(c, id){
     return {id: id, data: c.data, insumoNome: String(c.insumoNome || ""), unidade: String(c.unidade || ""), quantidade: Number(c.quantidade) || 0, valorPago: Number(c.valorPago) || 0};
@@ -98,6 +104,7 @@
             var nova = receitaLimpa(fr, atual.id);
             atual.nome = nova.nome; atual.rendimento = nova.rendimento;
             atual.margem1 = nova.margem1; atual.margem2 = nova.margem2; atual.itens = nova.itens;
+            atual.unidades = nova.unidades || 0;
             recChave[chaveReceita(atual)] = atual;
             res.receitasAtualizadas++;
           }

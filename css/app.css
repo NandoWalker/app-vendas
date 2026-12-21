@@ -148,6 +148,22 @@ select.btn-small{display:block; padding-right:32px;}
 .btn-novo span{font-size:1.05rem; line-height:1;}
 .btn-novo:active{background:var(--accent); color:var(--accent-ink);}
 
+/* Atalhos do Painel */
+.quick-actions{display:flex; gap:8px; margin-bottom:16px;}
+.quick-actions > *{flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:12px 8px;}
+.quick-actions span{font-size:1.1rem; line-height:1;}
+.quick-alt{border-color:var(--accent); color:var(--accent); background:var(--surface);}
+
+/* Filtro de encomendas */
+.filtro-chips{display:flex; gap:6px; margin:-2px 0 12px; flex-wrap:wrap;}
+.filtro-chips button{border:1px solid var(--rule); background:var(--surface); color:var(--ink-muted); border-radius:99px; padding:6px 14px; min-height:40px; font-size:0.84rem; font-weight:700;}
+.filtro-chips button.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+.filtro-chips .n:not(:empty){margin-left:6px; background:var(--accent); color:var(--accent-ink); border-radius:99px; padding:1px 7px; font-size:0.75rem;}
+
+/* Custo e preço por unidade (ficha técnica) */
+.receita-unid{margin-top:8px; font-size:0.82rem; color:var(--ink-muted); background:var(--good-soft); border-radius:9px; padding:8px 10px;}
+.receita-unid b{color:var(--ink); font-weight:700;}
+
 /* ---------- Linhas de itens (venda, encomenda, ficha técnica) ---------- */
 .cart-rows{display:flex; flex-direction:column; gap:8px; margin-bottom:8px;}
 .cart-row{
@@ -393,6 +409,7 @@ table.tabela-vendas tbody tr:hover{background:var(--surface-2);}
   .view.editando .form-card{max-width:760px;}
   .list-bar .search{flex:0 1 440px;}
   .list-bar .btn-novo{margin-left:auto;}
+  .quick-actions{max-width:520px;}
   .cart-row{grid-template-columns:1fr 84px 110px 40px; grid-template-areas:"prod qtd preco rm"; padding-bottom:0; border-bottom:none;}
   .cart-row.receita-row{grid-template-columns:0.8fr 1.2fr 90px 40px; grid-template-areas:"etapa prod qtd rm";}
   .cart-row .rm{width:40px; height:40px;}
@@ -401,3 +418,4 @@ table.tabela-vendas tbody tr:hover{background:var(--surface-2);}
   }
   .item-card{margin-bottom:0;}
 }
+.link-btn{background:none; border:0; padding:0 2px; color:var(--accent); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer;}
