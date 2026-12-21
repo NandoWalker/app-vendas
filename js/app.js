@@ -134,7 +134,7 @@
     out.receitas = arr("receitas").map(function(r){
       return Object.assign({}, r, {
         id:fixId(maps.rec, r.id), nome:str(r.nome), rendimento:str(r.rendimento),
-        margem1:num(r.margem1)||1.5, margem2:num(r.margem2)||2,
+        margem1:num(r.margem1)||1.5, margem2:num(r.margem2)||2, unidades: num(r.unidades) > 0 ? num(r.unidades) : 0,
         itens:(Array.isArray(r.itens)?r.itens:[]).filter(Boolean).map(function(it){ return {etapa:str(it.etapa), insumoNome:str(it.insumoNome), quantidade:num(it.quantidade)}; })
       });
     });
@@ -478,7 +478,15 @@
       custoTotalMedio += (it.quantidade||0) * stats.custoMedio;
     });
     var m1 = receita.margem1 || 1.5, m2 = receita.margem2 || 2;
-    return {custoTotalUltimo:custoTotalUltimo, custoTotalMedio:custoTotalMedio, precoSugerido1:custoTotalUltimo*m1, precoSugerido2:custoTotalUltimo*m2};
+    var u = Number(receita.unidades) > 0 ? Number(receita.unidades) : 0;
+    return {custoTotalUltimo:custoTotalUltimo, custoTotalMedio:custoTotalMedio, precoSugerido1:custoTotalUltimo*m1, precoSugerido2:custoTotalUltimo*m2,
+      unidades:u, custoUnidade: u ? custoTotalUltimo/u : 0, precoUnidade1: u ? custoTotalUltimo*m1/u : 0, precoUnidade2: u ? custoTotalUltimo*m2/u : 0};
+  }
+  // "Por unidade (14 un): custo R$ 3,06 · 1,5x R$ 4,60 · 2x R$ 6,13"
+  function linhaPorUnidade(c, m1, m2){
+    if(!c.unidades) return "";
+    return '<div class="receita-unid">Por unidade ('+formatQtd(c.unidades)+' un): custo <b class="num">'+formatBRL(c.custoUnidade)+'</b> · '
+      + formatQtd(m1)+'x <b class="num">'+formatBRL(c.precoUnidade1)+'</b> · '+formatQtd(m2)+'x <b class="num">'+formatBRL(c.precoUnidade2)+'</b></div>';
   }
 
   // Link do WhatsApp (formato brasileiro: DDD + número; adiciona o 55 se faltar)
@@ -611,6 +619,15 @@
     if(novo && FORM_VIEW[novo]){ FORM_RESET[novo](); abrirForm(novo, true); return; }
     var fechar = attrFrom(e, "data-fechar");
     if(fechar && FORM_VIEW[fechar]) fecharForm(fechar);
+  });
+  // Atalhos do Painel: vão direto para o formulário (se já houver um rascunho, ele é mantido)
+  document.addEventListener("click", function(e){
+    var tipo = attrFrom(e, "data-atalho");
+    if(!tipo || !FORM_VIEW[tipo]) return;
+    var v = $(FORM_VIEW[tipo]);
+    var temRascunho = v.classList.contains("editando") && v.getAttribute("data-form") === tipo;
+    navigateTo(tipo === "venda" ? "vendas" : "encomendas");
+    if(!temRascunho){ FORM_RESET[tipo](); abrirForm(tipo, true); }
   });
   // Busca sem diferenciar maiúsculas nem acentos ("maca" acha "Maçã")
   function norm(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
@@ -935,6 +952,7 @@
       showToast("Encomenda atualizada.");
     } else {
       state.encomendas.push({id:uid(), clienteId:clienteId, clienteNome:nome, itens:itens, total:total, dataEntrega:entrega, status:"pendente", obs:obs, sinal:sinal, vendaGeradaId:null});
+      filtroEnc = "abertas";
       showToast("Encomenda registrada!");
     }
     saveState();
@@ -944,24 +962,43 @@
   $("encomenda-btn-cancel").addEventListener("click", function(){ fecharForm("encomenda"); });
 
   function encomendaAberta(e){ return e.status !== "entregue" && e.status !== "cancelado"; }
+  function vendaLancada(e){ return !!e.vendaGeradaId && state.vendas.some(function(x){ return x.id === e.vendaGeradaId; }); }
+  // "Em aberto" inclui a entregue que ainda não virou venda, para não sumir antes de ser lançada
+  function encomendaPendente(e){ return encomendaAberta(e) || (e.status === "entregue" && !vendaLancada(e)); }
+  var filtroEnc = "abertas";
+  function passaFiltroEnc(e, f){ return f === "todas" || (f === "abertas" ? encomendaPendente(e) : !encomendaPendente(e)); }
   function renderEncomendas(){
     // Abertas primeiro (da entrega mais próxima para a mais distante), depois as finalizadas (mais recentes primeiro)
     var abertas = state.encomendas.filter(encomendaAberta).sort(function(a,b){ return a.dataEntrega.localeCompare(b.dataEntrega); });
     var fechadas = state.encomendas.filter(function(e){ return !encomendaAberta(e); }).sort(function(a,b){ return b.dataEntrega.localeCompare(a.dataEntrega); });
     var termo = termoBusca("encomenda-busca");
-    var lista = abertas.concat(fechadas).filter(function(v){
+    var achadas = abertas.concat(fechadas).filter(function(v){
       if(!termo) return true;
       return norm(v.clienteNome).indexOf(termo) > -1 || norm(v.obs).indexOf(termo) > -1 || v.itens.some(function(it){ return norm(it.produto).indexOf(termo) > -1; });
     });
+    var lista = achadas.filter(function(v){ return passaFiltroEnc(v, filtroEnc); });
+    var nAbertas = state.encomendas.filter(encomendaPendente).length;
+    $("enc-n-abertas").textContent = nAbertas ? String(nAbertas) : "";
+    document.querySelectorAll("[data-filtro-enc]").forEach(function(b){
+      var on = b.getAttribute("data-filtro-enc") === filtroEnc;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     var html = "";
-    if(lista.length === 0) html = '<div class="empty-note">'+(state.encomendas.length ? "Nenhuma encomenda encontrada." : "Nenhuma encomenda registrada ainda.")+'</div>';
+    if(lista.length === 0){
+      var msg;
+      if(!state.encomendas.length) msg = "Nenhuma encomenda registrada ainda.";
+      else if(achadas.length) msg = (termo ? "Nenhuma encontrada aqui." : (filtroEnc === "abertas" ? "Nenhuma encomenda em aberto." : "Nenhuma encomenda finalizada.")) + ' <button type="button" class="link-btn" data-filtro-enc="todas">Ver todas</button>';
+      else msg = "Nenhuma encomenda encontrada.";
+      html = '<div class="empty-note">'+msg+'</div>';
+    }
     lista.forEach(function(v){
       if(confirmDelete.type === "encomenda" && confirmDelete.id === v.id){
         html += confirmRowHtml("Excluir encomenda de "+v.clienteNome+"?", "encomenda:"+v.id, "Excluir");
         return;
       }
       var aberta = encomendaAberta(v);
-      var vendaExiste = v.vendaGeradaId && state.vendas.some(function(x){ return x.id === v.vendaGeradaId; });
+      var vendaExiste = vendaLancada(v);
       html += '<div class="item-card'+(aberta?'':' done')+'">'
         + '<div class="item-top"><div class="who"><div class="nome">'+escapeHtml(v.clienteNome)+'</div><div class="sub">'+itensResumo(v.itens)+'</div></div>'
         + '<div class="valor num">'+formatBRL(v.total)+'</div></div>'
@@ -1019,8 +1056,10 @@
     });
     saveState();
     renderAll();
-    if(enc && novo === "entregue" && !enc.vendaGeradaId){
+    if(enc && novo === "entregue" && !vendaLancada(enc)){
       showToast("Toque em “Lançar como venda” para somar o valor nas vendas.", 3500);
+    } else if(enc && !passaFiltroEnc(enc, filtroEnc)){
+      showToast(encomendaPendente(enc) ? "Encomenda voltou para “Em aberto”." : "Encomenda movida para “Finalizadas”.");
     }
   });
   // Preenche o formulário de venda com os itens da encomenda
@@ -1236,8 +1275,10 @@
         var receita = state.receitas.find(function(r){return r.id===p.receitaId;});
         if(receita){
           var custos = computeReceitaCustos(receita);
-          var margem = custos.custoTotalUltimo > 0 ? (p.preco / custos.custoTotalUltimo) : 0;
-          html += '<div class="item-detail"><div><span>Custo estimado (ficha: '+escapeHtml(receita.nome)+')</span><span class="num">'+formatBRL(custos.custoTotalUltimo)+'</span></div><div><span>Margem atual</span><span class="num">'+margem.toFixed(2).replace(".",",")+'x</span></div></div>';
+          var custo = custos.unidades ? custos.custoUnidade : custos.custoTotalUltimo;
+          var margem = custo > 0 ? (p.preco / custo) : 0;
+          var rotulo = custos.unidades ? 'Custo por unidade (ficha: '+escapeHtml(receita.nome)+' ÷ '+formatQtd(custos.unidades)+')' : 'Custo estimado (ficha: '+escapeHtml(receita.nome)+')';
+          html += '<div class="item-detail"><div><span>'+rotulo+'</span><span class="num">'+formatBRL(custo)+'</span></div><div><span>Margem atual</span><span class="num">'+margem.toFixed(2).replace(".",",")+'x</span></div></div>';
         }
       }
       html += '<div class="item-actions"><button type="button" class="icon-btn" data-edit-produto="'+p.id+'" aria-label="Editar produto">✎</button><button type="button" class="icon-btn" data-del="produto:'+p.id+'" aria-label="Remover produto">✕</button></div></div>';
@@ -1378,13 +1419,15 @@
   function updateReceitaPreview(){
     var m1 = parseValor($("receita-margem1").value) || 1.5;
     var m2 = parseValor($("receita-margem2").value) || 2;
-    var c = computeReceitaCustos({itens:cartReceita, margem1:m1, margem2:m2});
+    var c = computeReceitaCustos({itens:cartReceita, margem1:m1, margem2:m2, unidades:parseValor($("receita-unidades").value)});
     $("receita-preview").innerHTML =
       '<div class="chip">Custo (últ. preço)<span class="v num">'+formatBRL(c.custoTotalUltimo)+'</span></div>'
       + '<div class="chip">Custo (preço médio)<span class="v num">'+formatBRL(c.custoTotalMedio)+'</span></div>'
       + '<div class="chip">Preço sugerido A ('+formatQtd(m1)+'x)<span class="v num">'+formatBRL(c.precoSugerido1)+'</span></div>'
-      + '<div class="chip">Preço sugerido B ('+formatQtd(m2)+'x)<span class="v num">'+formatBRL(c.precoSugerido2)+'</span></div>';
+      + '<div class="chip">Preço sugerido B ('+formatQtd(m2)+'x)<span class="v num">'+formatBRL(c.precoSugerido2)+'</span></div>'
+      + linhaPorUnidade(c, m1, m2);
   }
+  $("receita-unidades").addEventListener("input", updateReceitaPreview);
   $("receita-margem1").addEventListener("input", updateReceitaPreview);
   $("receita-margem2").addEventListener("input", updateReceitaPreview);
 
@@ -1404,14 +1447,16 @@
     var rendimento = $("receita-rendimento").value.trim();
     var m1 = parseValor($("receita-margem1").value) || 1.5;
     var m2 = parseValor($("receita-margem2").value) || 2;
+    var unidades = parseValor($("receita-unidades").value);
+    if(!(unidades > 0)) unidades = 0;
     var itens = cartReceita.filter(function(it){ return it.insumoNome.trim() && it.quantidade > 0; })
       .map(function(it){ return {etapa:it.etapa.trim(), insumoNome:it.insumoNome.trim(), quantidade:it.quantidade}; });
     if(!nome || itens.length === 0){ showToast("Preencha o nome e ao menos um insumo."); return; }
     if(editingReceitaId){
-      state.receitas = state.receitas.map(function(r){ return r.id===editingReceitaId ? Object.assign({},r,{nome:nome,rendimento:rendimento,margem1:m1,margem2:m2,itens:itens}) : r; });
+      state.receitas = state.receitas.map(function(r){ return r.id===editingReceitaId ? Object.assign({},r,{nome:nome,rendimento:rendimento,margem1:m1,margem2:m2,unidades:unidades,itens:itens}) : r; });
       showToast("Ficha técnica atualizada.");
     } else {
-      state.receitas.push({id:uid(), nome:nome, rendimento:rendimento, margem1:m1, margem2:m2, itens:itens});
+      state.receitas.push({id:uid(), nome:nome, rendimento:rendimento, margem1:m1, margem2:m2, unidades:unidades, itens:itens});
       showToast("Ficha técnica salva!");
     }
     saveState();
@@ -1432,15 +1477,22 @@
         return;
       }
       var c = computeReceitaCustos(r);
-      html += '<div class="item-card"><div class="item-top"><div class="who"><div class="nome">'+escapeHtml(r.nome)+'</div><div class="sub">'+(r.rendimento?escapeHtml(r.rendimento)+' · ':'')+r.itens.length+' insumos</div></div>'
+      html += '<div class="item-card"><div class="item-top"><div class="who"><div class="nome">'+escapeHtml(r.nome)+'</div><div class="sub">'+(r.rendimento?escapeHtml(r.rendimento)+' · ':'')+(r.unidades?formatQtd(r.unidades)+' un · ':'')+r.itens.length+' insumos</div></div>'
         + '<div class="valor num">'+formatBRL(c.custoTotalUltimo)+'</div></div>'
         + '<div class="receita-preco"><div class="chip">Sugerido '+formatQtd(r.margem1)+'x<span class="v num">'+formatBRL(c.precoSugerido1)+'</span></div><div class="chip">Sugerido '+formatQtd(r.margem2)+'x<span class="v num">'+formatBRL(c.precoSugerido2)+'</span></div></div>'
+        + linhaPorUnidade(c, r.margem1, r.margem2)
         + '<div class="item-actions"><button type="button" class="icon-btn" data-edit-receita="'+r.id+'" aria-label="Editar ficha técnica">✎</button><button type="button" class="icon-btn" data-del="receita:'+r.id+'" aria-label="Excluir ficha técnica">✕</button></div></div>';
     });
     $("lista-receitas").innerHTML = html;
   }
   $("receita-busca").addEventListener("input", renderReceitas);
   $("encomenda-busca").addEventListener("input", renderEncomendas);
+  $("view-encomendas").addEventListener("click", function(e){
+    var f = attrFrom(e, "data-filtro-enc");
+    if(!f) return;
+    filtroEnc = f;
+    renderEncomendas();
+  });
   $("compra-busca").addEventListener("input", renderCompras);
   FORM_RESET = {venda:resetVendaForm, encomenda:resetEncomendaForm, cliente:resetClienteForm, produto:resetProdutoForm, receita:resetReceitaForm, compra:resetCompraForm};
 
@@ -1454,6 +1506,7 @@
       $("receita-rendimento").value = r.rendimento || "";
       $("receita-margem1").value = formatInputNum(r.margem1);
       $("receita-margem2").value = formatInputNum(r.margem2);
+      $("receita-unidades").value = r.unidades ? formatInputNum(r.unidades) : "";
       cartReceita = r.itens.map(function(it){ return {etapa:it.etapa, insumoNome:it.insumoNome, quantidade:it.quantidade}; });
       if(cartReceita.length === 0) cartReceita.push({etapa:"", insumoNome:"", quantidade:0});
       renderReceitaCart();

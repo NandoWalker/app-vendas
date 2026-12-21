@@ -85,6 +85,11 @@
         <button type="button" class="btn-small" id="btn-backup-alert">Fazer backup</button>
       </div>
 
+      <div class="quick-actions">
+        <button type="button" class="btn-primary" data-atalho="venda"><span aria-hidden="true">＋</span> Nova venda</button>
+        <button type="button" class="btn-ghost quick-alt" data-atalho="encomenda"><span aria-hidden="true">＋</span> Nova encomenda</button>
+      </div>
+
       <div class="stats">
         <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="p-vendas-hoje">R$ 0,00</div></div>
         <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="p-vendas-mes">R$ 0,00</div></div>
@@ -212,6 +217,11 @@
       </div>
       <div class="so-lista">
         <div class="list-bar"><div class="search"><input type="search" id="encomenda-busca" placeholder="Buscar cliente ou produto..." enterkeyhint="search" aria-label="Buscar cliente ou produto"></div><button type="button" class="btn-novo" data-novo="encomenda" aria-label="Nova encomenda"><span aria-hidden="true">＋</span> Encomenda</button></div>
+        <div class="filtro-chips" role="group" aria-label="Mostrar encomendas">
+          <button type="button" data-filtro-enc="abertas" class="active" aria-pressed="true">Em aberto<span class="n" id="enc-n-abertas"></span></button>
+          <button type="button" data-filtro-enc="finalizadas" aria-pressed="false">Finalizadas</button>
+          <button type="button" data-filtro-enc="todas" aria-pressed="false">Todas</button>
+        </div>
         <div id="lista-encomendas"></div>
       </div>
     </section>
@@ -301,8 +311,11 @@
           <div class="form-head"><h2 class="section-title" id="receita-form-title">Nova ficha técnica</h2><button type="button" class="icon-btn" data-fechar="receita" aria-label="Fechar">✕</button></div>
           <form id="receita-form" autocomplete="off">
             <div class="field"><label for="receita-nome">Nome da receita/produto</label><input type="text" id="receita-nome" autocapitalize="sentences" required></div>
-            <div class="row3 receita-meta">
+            <div class="row2">
               <div class="field"><label for="receita-rendimento">Rendimento</label><input type="text" id="receita-rendimento" placeholder="Ex: 1 forma média"></div>
+              <div class="field"><label for="receita-unidades">Rende (unidades)</label><input type="text" id="receita-unidades" inputmode="decimal" placeholder="Opcional, ex: 14"></div>
+            </div>
+            <div class="row2">
               <div class="field"><label for="receita-margem1">Margem A (x)</label><input type="text" id="receita-margem1" inputmode="decimal" placeholder="1,5"></div>
               <div class="field"><label for="receita-margem2">Margem B (x)</label><input type="text" id="receita-margem2" inputmode="decimal" placeholder="2"></div>
             </div>

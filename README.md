@@ -66,6 +66,7 @@ As fichas técnicas, compras e produtos publicados em `dados/catalogo.json` cheg
 - Só **entra o que é novo**: nada do que está no celular é apagado.
 - Item que já chegou uma vez e foi apagado no celular **não volta**.
 - Ficha técnica **alterada** só é atualizada no celular se lá ela ainda estiver igual à versão publicada antes. Se alguém mexeu nela no celular, a versão do celular fica.
+- O campo **Rende (unidades)** da ficha vai junto: preencher ou mudar só ele já conta como ficha alterada.
 
 Para publicar o que você criou no computador:
 
