@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Caderninho Completo</title>
+  <meta name="description" content="Controle de vendas, encomendas, clientes, fiado e custos da confeitaria.">
+  <meta name="theme-color" content="#C2185B" id="meta-theme">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- App instalável (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Caderninho">
+
+  <link rel="preload" href="fonts/karla-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/seed.js" defer></script>
+  <script src="js/catalogo.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+<noscript><p style="padding:16px;">Este app precisa do JavaScript ativado no navegador.</p></noscript>
+
+<!-- Tela de abertura (some sozinha; toque para pular) -->
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="splash-logo" viewBox="0 0 512 512" width="180" height="180">
+      <g class="sp-cup">
+        <path d="M168 288 H344 L318 418 Q316 428 306 428 H206 Q196 428 194 418 Z" fill="#FDF6F0"/>
+        <path d="M206 300 L218 426 M240 300 L244 428 M272 300 L268 428 M306 300 L294 426" stroke="#E7B6CA" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g class="sp-frost">
+        <path d="M150 290 Q150 250 190 246 Q192 196 244 188 Q256 146 300 166 Q346 178 330 226 Q366 236 362 270 Q360 294 334 296 H176 Q150 296 150 290 Z" fill="#FBE1EA"/>
+        <path d="M196 262 Q232 250 262 258 M240 216 Q270 206 300 214" stroke="#F3C4D6" stroke-width="10" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="sp-dots">
+        <circle cx="210" cy="276" r="6" fill="#C2185B"/>
+        <circle cx="300" cy="248" r="6" fill="#3F7D53"/>
+        <circle cx="262" cy="230" r="6" fill="#E3A21A"/>
+        <circle cx="322" cy="276" r="6" fill="#3B6EA5"/>
+      </g>
+      <g class="sp-cherry">
+        <path d="M286 150 Q292 118 318 104" stroke="#3B2A22" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <circle cx="280" cy="158" r="26" fill="#8E0E3F"/>
+        <circle cx="272" cy="150" r="7" fill="#FFFFFF" opacity="0.55"/>
+      </g>
+    </svg>
+    <div class="splash-title">Caderninho</div>
+    <div class="splash-hello" id="splash-hello"></div>
+    <div class="splash-sub" id="splash-sub">Vendas · Encomendas · Custos</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">🍰</span><h1>Caderninho Completo</h1></div>
+  </header>
+
+  <div class="update-bar" id="update-bar" hidden>
+    <span>Nova versão do app disponível.</span>
+    <button type="button" class="btn-small" id="btn-update">Atualizar</button>
+  </div>
+
+  <main>
+    <section id="view-painel" class="view">
+      <div class="card install-card" id="install-card" hidden>
+        <div class="install-text">
+          <strong>Instale o Caderninho no celular</strong>
+          <span id="install-hint">Fica com ícone na tela inicial e funciona sem internet.</span>
+        </div>
+        <button type="button" class="btn-primary" id="btn-install" hidden>Instalar</button>
+        <button type="button" class="icon-btn" id="btn-install-close" aria-label="Fechar aviso de instalação">✕</button>
+      </div>
+
+      <div class="backup-alert" id="backup-alert" hidden>
+        <span class="backup-alert-text"><span aria-hidden="true">⚠️</span> <span id="backup-alert-text"></span></span>
+        <button type="button" class="btn-small" id="btn-backup-alert">Fazer backup</button>
+      </div>
+
+      <div class="quick-actions">
+        <button type="button" class="btn-primary" data-atalho="venda"><span aria-hidden="true">＋</span> Nova venda</button>
+        <button type="button" class="btn-ghost quick-alt" data-atalho="encomenda"><span aria-hidden="true">＋</span> Nova encomenda</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="p-vendas-hoje">R$ 0,00</div></div>
+        <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="p-vendas-mes">R$ 0,00</div></div>
+        <div class="stat warn"><div class="label">A receber (fiado)</div><div class="value num" id="p-a-receber">R$ 0,00</div></div>
+        <div class="stat accent"><div class="label">Encomendas em aberto</div><div class="value num" id="p-encomendas-abertas">0</div></div>
+        <div class="stat"><div class="label">Vendas nos últimos 7 dias</div><div class="value num" id="p-vendas-7dias">R$ 0,00</div></div>
+        <div class="stat"><div class="label">Ticket médio</div><div class="value num" id="p-ticket-medio">R$ 0,00</div></div>
+        <div class="stat"><div class="label">Clientes cadastrados</div><div class="value num" id="p-clientes-total">0</div></div>
+        <div class="stat"><div class="label">Produto mais vendido</div><div class="value value-text" id="p-produto-top">—</div></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-col-main">
+          <div class="card">
+            <h2 class="section-title">Vendas nos últimos 7 dias</h2>
+            <div id="painel-chart"></div>
+          </div>
+          <div class="card mt">
+            <h2 class="section-title">Produtos mais vendidos</h2>
+            <div class="table-wrap"><table class="resumo" id="painel-top-produtos"></table></div>
+          </div>
+        </div>
+        <div class="dash-col-side">
+          <div class="card">
+            <h2 class="section-title">Próximas encomendas</h2>
+            <div class="mini-list" id="p-proximas-encomendas"></div>
+          </div>
+
+          <div class="card mt">
+            <h2 class="section-title">Clientes com fiado</h2>
+            <div class="mini-list" id="p-top-devedores"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <section id="view-vendas" class="view" hidden>
+      <div class="venda-layout">
+        <div class="card form-card">
+          <div class="form-head"><h2 class="section-title" id="venda-form-title">Nova venda</h2><button type="button" class="icon-btn" data-fechar="venda" aria-label="Fechar">✕</button></div>
+          <div class="link-note" id="venda-link-note" hidden></div>
+          <form id="venda-form" autocomplete="off">
+            <div class="field">
+              <label for="venda-cliente">Cliente</label>
+              <input type="text" id="venda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" autocapitalize="words" enterkeyhint="next" required>
+            </div>
+            <div class="field">
+              <label>Itens</label>
+              <div class="cart-rows" id="venda-itens"></div>
+              <button type="button" class="btn-small" id="venda-add-item">+ Adicionar item</button>
+            </div>
+            <div class="cart-total"><span>Total</span><span class="val num" id="venda-total">R$ 0,00</span></div>
+            <div class="row2">
+              <div class="field">
+                <label for="venda-pagamento">Pagamento</label>
+                <select id="venda-pagamento">
+                  <option>Dinheiro</option>
+                  <option>Pix</option>
+                  <option>Cartão</option>
+                  <option>Fiado</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="venda-data">Data</label>
+                <input type="date" id="venda-data" required>
+              </div>
+            </div>
+            <div class="actions-form">
+              <button type="submit" class="btn-primary" id="venda-btn-submit">Registrar venda</button>
+              <button type="button" class="btn-ghost" id="venda-btn-cancel">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="so-lista">
+          <div class="stats" id="vendas-mini-stats">
+            <div class="stat"><div class="label">Vendas hoje</div><div class="value num" id="v-stat-hoje">R$ 0,00</div></div>
+            <div class="stat"><div class="label">Vendas no mês</div><div class="value num" id="v-stat-mes">R$ 0,00</div></div>
+            <div class="stat"><div class="label">Qtd. de vendas</div><div class="value num" id="v-stat-qtd">0</div></div>
+            <div class="stat warn"><div class="label">Em aberto (fiado)</div><div class="value num" id="v-stat-fiado">R$ 0,00</div></div>
+          </div>
+          <div class="list-bar"><div class="search"><input type="search" id="venda-busca" placeholder="Buscar cliente ou produto..." enterkeyhint="search" aria-label="Buscar cliente ou produto"></div><button type="button" class="btn-novo" data-novo="venda" aria-label="Nova venda"><span aria-hidden="true">＋</span> Venda</button></div>
+          <div id="lista-vendas" class="mobile-only"></div>
+          <div class="table-wrap desktop-only card"><div id="lista-vendas-table"></div></div>
+          <div class="more-wrap" id="vendas-more" hidden><button type="button" class="btn-ghost" id="btn-vendas-more">Mostrar mais vendas</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-encomendas" class="view" hidden>
+      <div class="card form-card">
+        <div class="form-head"><h2 class="section-title" id="encomenda-form-title">Nova encomenda</h2><button type="button" class="icon-btn" data-fechar="encomenda" aria-label="Fechar">✕</button></div>
+        <form id="encomenda-form" autocomplete="off">
+          <div class="field">
+            <label for="encomenda-cliente">Cliente</label>
+            <input type="text" id="encomenda-cliente" list="lista-clientes" placeholder="Nome do cliente" autocomplete="off" autocapitalize="words" enterkeyhint="next" required>
+          </div>
+          <div class="field">
+            <label>Itens</label>
+            <div class="cart-rows" id="encomenda-itens"></div>
+            <button type="button" class="btn-small" id="encomenda-add-item">+ Adicionar item</button>
+          </div>
+          <div class="cart-total"><span>Total</span><span class="val num" id="encomenda-total">R$ 0,00</span></div>
+          <div class="row2">
+            <div class="field">
+              <label for="encomenda-entrega">Data de entrega</label>
+              <input type="date" id="encomenda-entrega" required>
+            </div>
+            <div class="field">
+              <label for="encomenda-sinal">Sinal pago (opcional)</label>
+              <div class="valor-wrap"><span>R$</span><input type="text" id="encomenda-sinal" inputmode="decimal" placeholder="0,00"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="encomenda-obs">Observações</label>
+            <input type="text" id="encomenda-obs" placeholder="Ex: sem açúcar, entregar até 15h..." autocapitalize="sentences">
+          </div>
+          <div class="actions-form">
+            <button type="submit" class="btn-primary" id="encomenda-btn-submit">Registrar encomenda</button>
+            <button type="button" class="btn-ghost" id="encomenda-btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="encomenda-busca" placeholder="Buscar cliente ou produto..." enterkeyhint="search" aria-label="Buscar cliente ou produto"></div><button type="button" class="btn-novo" data-novo="encomenda" aria-label="Nova encomenda"><span aria-hidden="true">＋</span> Encomenda</button></div>
+        <div class="filtro-chips" role="group" aria-label="Mostrar encomendas">
+          <button type="button" data-filtro-enc="abertas" class="active" aria-pressed="true">Em aberto<span class="n" id="enc-n-abertas"></span></button>
+          <button type="button" data-filtro-enc="finalizadas" aria-pressed="false">Finalizadas</button>
+          <button type="button" data-filtro-enc="todas" aria-pressed="false">Todas</button>
+        </div>
+        <div id="lista-encomendas"></div>
+      </div>
+    </section>
+
+    <section id="view-clientes" class="view" hidden>
+      <div class="card form-card">
+        <div class="form-head"><h2 class="section-title" id="cliente-form-title">Novo cliente</h2><button type="button" class="icon-btn" data-fechar="cliente" aria-label="Fechar">✕</button></div>
+        <form id="cliente-form" autocomplete="off">
+          <div class="field"><label for="cliente-nome">Nome</label><input type="text" id="cliente-nome" autocapitalize="words" required></div>
+          <div class="field"><label for="cliente-telefone">Telefone / WhatsApp (opcional)</label><input type="tel" id="cliente-telefone" inputmode="tel" placeholder="(00) 00000-0000"></div>
+          <div class="field"><label for="cliente-obs">Observações</label><input type="text" id="cliente-obs" placeholder="Ex: sempre pede sem lactose" autocapitalize="sentences"></div>
+          <div class="actions-form">
+            <button type="submit" class="btn-primary" id="cliente-btn-submit">Salvar cliente</button>
+            <button type="button" class="btn-ghost" id="cliente-btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="cliente-busca" placeholder="Buscar cliente..." enterkeyhint="search" aria-label="Buscar cliente"></div><button type="button" class="btn-novo" data-novo="cliente" aria-label="Novo cliente"><span aria-hidden="true">＋</span> Cliente</button></div>
+        <div id="lista-clientes-view"></div>
+      </div>
+    </section>
+
+    <section id="view-produtos" class="view" hidden>
+      <div class="card form-card">
+        <div class="form-head"><h2 class="section-title" id="produto-form-title">Novo produto</h2><button type="button" class="icon-btn" data-fechar="produto" aria-label="Fechar">✕</button></div>
+        <form id="produto-form" autocomplete="off">
+          <div class="field"><label for="produto-nome">Nome</label><input type="text" id="produto-nome" autocapitalize="sentences" required></div>
+          <div class="row2">
+            <div class="field"><label for="produto-categoria">Categoria</label><input type="text" id="produto-categoria" placeholder="Ex: Bolos, Doces..." list="lista-categorias" autocapitalize="sentences"></div>
+            <div class="field"><label for="produto-preco">Preço padrão</label><div class="valor-wrap"><span>R$</span><input type="text" id="produto-preco" inputmode="decimal" placeholder="0,00" required></div></div>
+          </div>
+          <div class="field">
+            <label for="produto-receita">Ficha técnica vinculada (opcional)</label>
+            <select id="produto-receita"><option value="">Nenhuma</option></select>
+          </div>
+          <div class="actions-form">
+            <button type="submit" class="btn-primary" id="produto-btn-submit">Salvar produto</button>
+            <button type="button" class="btn-ghost" id="produto-btn-cancel">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="so-lista">
+        <div class="list-bar"><div class="search"><input type="search" id="produto-busca" placeholder="Buscar produto..." enterkeyhint="search" aria-label="Buscar produto"></div><button type="button" class="btn-novo" data-novo="produto" aria-label="Novo produto"><span aria-hidden="true">＋</span> Produto</button></div>
+        <div id="lista-produtos-view"></div>
+      </div>
+    </section>
+
+    <section id="view-custos" class="view" hidden>
+      <div class="pill-nav" role="tablist">
+        <button type="button" data-sub="compras" class="active" role="tab" aria-selected="true">Compras</button>
+        <button type="button" data-sub="receitas" role="tab" aria-selected="false">Fichas técnicas</button>
+      </div>
+
+      <div id="sub-compras" class="subview">
+        <div class="card form-card">
+          <div class="form-head"><h2 class="section-title">Nova compra de insumo</h2><button type="button" class="icon-btn" data-fechar="compra" aria-label="Fechar">✕</button></div>
+          <form id="compra-form" autocomplete="off">
+            <div class="field"><label for="compra-insumo">Insumo</label><input type="text" id="compra-insumo" list="lista-insumos" placeholder="Ex: Farinha de Trigo" autocapitalize="sentences" required></div>
+            <div class="row3">
+              <div class="field"><label for="compra-qtd">Qtd comprada</label><input type="text" id="compra-qtd" inputmode="decimal" placeholder="5000"></div>
+              <div class="field"><label for="compra-unidade">Unidade</label><input type="text" id="compra-unidade" list="lista-unidades" placeholder="G" autocapitalize="characters"></div>
+              <div class="field"><label for="compra-valor">Valor pago</label><div class="valor-wrap"><span>R$</span><input type="text" id="compra-valor" inputmode="decimal" placeholder="0,00"></div></div>
+            </div>
+            <div class="field"><label for="compra-data">Data</label><input type="date" id="compra-data" required></div>
+            <div class="actions-form">
+              <button type="submit" class="btn-primary">Adicionar compra</button>
+              <button type="button" class="btn-ghost" id="compra-btn-cancel">Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div class="so-lista">
+          <div class="list-bar"><div class="search"><input type="search" id="compra-busca" placeholder="Buscar insumo..." enterkeyhint="search" aria-label="Buscar insumo"></div><button type="button" class="btn-novo" data-novo="compra" aria-label="Nova compra de insumo"><span aria-hidden="true">＋</span> Compra</button></div>
+          <div class="card">
+            <h2 class="section-title">Custo por insumo</h2>
+            <div class="table-wrap"><table class="resumo" id="tabela-resumo-insumos"></table></div>
+          </div>
+          <div class="card mt">
+            <h2 class="section-title">Histórico de compras</h2>
+            <div id="lista-compras"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-receitas" class="subview" hidden>
+        <div class="card form-card">
+          <div class="form-head"><h2 class="section-title" id="receita-form-title">Nova ficha técnica</h2><button type="button" class="icon-btn" data-fechar="receita" aria-label="Fechar">✕</button></div>
+          <form id="receita-form" autocomplete="off">
+            <div class="field"><label for="receita-nome">Nome da receita/produto</label><input type="text" id="receita-nome" autocapitalize="sentences" required></div>
+            <div class="row2">
+              <div class="field"><label for="receita-rendimento">Rendimento</label><input type="text" id="receita-rendimento" placeholder="Ex: 1 forma média"></div>
+              <div class="field"><label for="receita-unidades">Rende (unidades)</label><input type="text" id="receita-unidades" inputmode="decimal" placeholder="Opcional, ex: 14"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="receita-margem1">Margem A (x)</label><input type="text" id="receita-margem1" inputmode="decimal" placeholder="1,5"></div>
+              <div class="field"><label for="receita-margem2">Margem B (x)</label><input type="text" id="receita-margem2" inputmode="decimal" placeholder="2"></div>
+            </div>
+            <div class="field">
+              <label>Insumos usados</label>
+              <div class="cart-rows" id="receita-itens"></div>
+              <button type="button" class="btn-small" id="receita-add-item">+ Adicionar insumo</button>
+            </div>
+            <div class="receita-preco" id="receita-preview"></div>
+            <div class="actions-form">
+              <button type="submit" class="btn-primary" id="receita-btn-submit">Salvar ficha técnica</button>
+              <button type="button" class="btn-ghost" id="receita-btn-cancel">Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div class="so-lista">
+          <div class="list-bar"><div class="search"><input type="search" id="receita-busca" placeholder="Buscar ficha técnica..." enterkeyhint="search" aria-label="Buscar ficha técnica"></div><button type="button" class="btn-novo" data-novo="receita" aria-label="Nova ficha técnica"><span aria-hidden="true">＋</span> Ficha</button></div>
+          <div id="lista-receitas"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-config" class="view" hidden>
+      <h2 class="view-title">Configurações</h2>
+      <div class="config-grid">
+        <div class="card" id="backup-card">
+          <h2 class="section-title">💾 Backup</h2>
+          <p class="backup-status" id="backup-status"></p>
+          <p class="config-text">Os dados ficam guardados <strong>só neste aparelho</strong>. Se trocar de celular, desinstalar o app ou limpar os dados do navegador, eles se perdem — por isso faça backup com frequência.</p>
+          <div class="actions-form stack-mobile">
+            <button type="button" class="btn-primary" id="btn-backup-file">Salvar backup em arquivo</button>
+            <button type="button" class="btn-ghost" id="btn-export">Copiar backup (texto)</button>
+          </div>
+          <p class="hint">No celular, “Salvar backup em arquivo” abre o compartilhamento: dá pra mandar pro WhatsApp, e-mail ou Google Drive.</p>
+          <textarea id="export-box" hidden readonly aria-label="Texto do backup"></textarea>
+        </div>
+
+        <div class="card" id="restore-card">
+          <h2 class="section-title">♻️ Importar ou restaurar</h2>
+          <p class="config-text">Escolha um arquivo de backup. Antes de mudar qualquer coisa, o app mostra o que tem nele e você decide: <strong>só adicionar o que é novo</strong> ou <strong>substituir tudo</strong>.</p>
+          <div class="actions-form">
+            <label class="btn-ghost file-btn" for="import-file">Escolher arquivo…</label>
+            <input type="file" id="import-file" accept=".json,application/json,text/plain" hidden>
+          </div>
+          <p class="hint">Ou cole o texto de um backup copiado (inclusive da versão antiga do Caderninho):</p>
+          <textarea id="import-box" placeholder="Cole aqui o backup copiado antes..." aria-label="Colar backup"></textarea>
+          <div class="actions-form">
+            <button type="button" class="btn-ghost" id="btn-import">Ler backup colado</button>
+          </div>
+          <div class="import-preview" id="import-preview" hidden>
+            <p class="config-text" id="import-resumo"></p>
+            <p class="import-sub">O que ainda <strong>não está</strong> neste aparelho:</p>
+            <div class="check-list" id="import-cats"></div>
+            <p class="hint">Adicionar não apaga nem altera nada do que já existe aqui.</p>
+            <div class="actions-form stack-mobile">
+              <button type="button" class="btn-primary" id="btn-import-add">Adicionar selecionados</button>
+              <button type="button" class="btn-ghost" id="btn-import-cancel">Cancelar</button>
+            </div>
+            <button type="button" class="btn-link-danger" id="btn-import-replace">Substituir TUDO deste aparelho por este backup</button>
+          </div>
+        </div>
+
+        <div class="card so-pc" id="publicar-card">
+          <h2 class="section-title">📤 Mandar fichas e custos para o celular</h2>
+          <p class="config-text">Para usar no computador. Gera um arquivo só com o que você criou aqui e <strong>ainda não foi publicado</strong>. Depois de publicado, o celular recebe na próxima atualização do app, sem mexer no que já está lá.</p>
+          <div class="check-list">
+            <label class="check"><input type="checkbox" id="pub-receitas" checked> <span>Fichas técnicas <small>(novas e alteradas)</small></span></label>
+            <label class="check"><input type="checkbox" id="pub-compras" checked> <span>Compras (custos)</span></label>
+            <label class="check"><input type="checkbox" id="pub-produtos"> <span>Produtos</span></label>
+          </div>
+          <div class="actions-form">
+            <button type="button" class="btn-primary" id="btn-gerar-catalogo">Gerar arquivo de atualização</button>
+          </div>
+          <div class="pub-resultado" id="pub-resultado" hidden></div>
+        </div>
+
+        <div class="card" id="storage-card">
+          <h2 class="section-title">🗄️ Armazenamento dos dados</h2>
+          <div class="empty-note note-left" id="storage-status"></div>
+          <div class="empty-note note-left" id="storage-persist"></div>
+          <div class="actions-form" id="storage-actions"></div>
+        </div>
+
+        <div class="card" id="install-config">
+          <h2 class="section-title">📲 Instalar como aplicativo</h2>
+          <p class="config-text" id="install-config-status"></p>
+          <div class="actions-form"><button type="button" class="btn-primary" id="btn-install-config" hidden>Instalar agora</button></div>
+          <p class="config-text"><strong>Android (Chrome):</strong> menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.</p>
+          <p class="config-text"><strong>iPhone (Safari):</strong> Compartilhar (□↑) → “Adicionar à Tela de Início”.</p>
+        </div>
+
+        <div class="card" id="about-card">
+          <h2 class="section-title">ℹ️ Sobre o app</h2>
+          <p class="config-text">Caderninho Completo · versão <strong id="app-version">—</strong></p>
+          <p class="config-text">As atualizações chegam sozinhas: quando houver uma versão nova, aparece o aviso “Atualizar” no topo.</p>
+          <div class="actions-form"><button type="button" class="btn-ghost" id="btn-check-update">Procurar atualização</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" aria-label="Seções do app">
+    <div class="sidebar-brand"><span class="mark" aria-hidden="true">🍰</span><h1>Caderninho Completo</h1></div>
+    <button type="button" data-tab="painel" class="active" aria-current="page"><span class="ic" aria-hidden="true">📊</span>Painel</button>
+    <button type="button" data-tab="vendas"><span class="ic" aria-hidden="true">🛒</span>Vendas</button>
+    <button type="button" data-tab="encomendas"><span class="ic" aria-hidden="true">📦</span>Pedidos</button>
+    <button type="button" data-tab="clientes"><span class="ic" aria-hidden="true">👥</span>Clientes</button>
+    <button type="button" data-tab="produtos"><span class="ic" aria-hidden="true">🎂</span>Produtos</button>
+    <button type="button" data-tab="custos"><span class="ic" aria-hidden="true">🧾</span>Custos</button>
+    <button type="button" data-tab="config" class="nav-config" aria-label="Configurações"><span class="ic" aria-hidden="true">⚙️</span><span class="lbl-short">Ajustes</span><span class="lbl-long">Configurações</span></button>
+  </nav>
+
+  <datalist id="lista-clientes"></datalist>
+  <datalist id="lista-categorias"></datalist>
+  <datalist id="lista-insumos"></datalist>
+  <datalist id="lista-produtos-catalogo"></datalist>
+  <datalist id="lista-unidades">
+    <option value="G"><option value="ML"><option value="UN"><option value="KG"><option value="L"><option value="MIN">
+  </datalist>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
